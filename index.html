@@ -332,14 +332,19 @@ async function callClaude(key,system,user,maxTok=2500){
     else if(clean[i]==='}'){depth--;if(depth===0){end=i;break;}}
   }
   if(end!==-1){try{return JSON.parse(clean.slice(start,end+1));}catch{}}
-  // Last resort: truncation recovery — close any open arrays/objects
+  // Last resort: truncation recovery — walk backwards to find last clean JSON boundary
   let fixed=clean.slice(start);
-  const stack=[];
-  for(const ch of fixed){if(ch==='{')stack.push('}');else if(ch==='[')stack.push(']');else if(ch==='}'||ch===']')stack.pop();}
-  // Remove trailing incomplete property (find last complete comma-separated item)
-  fixed=fixed.replace(/,\s*(?:"[^"]*"\s*:\s*)?[^,}\]]*$/,'');
-  fixed+=stack.reverse().join('');
-  try{return JSON.parse(fixed);}catch(e){throw new Error('Could not parse Claude response as JSON: '+e.message);}
+  for(let trim=0;trim<600;trim+=4){
+    const attempt=fixed.slice(0,fixed.length-trim);
+    const lastClose=Math.max(attempt.lastIndexOf('}'),attempt.lastIndexOf(']'));
+    if(lastClose===-1)continue;
+    const truncated=attempt.slice(0,lastClose+1);
+    const stack2=[];
+    for(const ch of truncated){if(ch==='{')stack2.push('}');else if(ch==='[')stack2.push(']');else if(ch==='}'||ch===']')stack2.pop();}
+    const candidate=truncated+stack2.reverse().join('');
+    try{const parsed=JSON.parse(candidate);return parsed;}catch{}
+  }
+  throw new Error('Could not parse Claude response as JSON (response may be truncated — try again)');
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -696,7 +701,7 @@ function ScannerTab({claudeKey,tdKey,portfolio,onAdd,onRemove,universe}){
       setProgress({step:totalSteps-2,total:totalSteps,phase:'Claude Haiku evaluating all ETFs…'});
       const scText=universe.map(e=>{const s=comp[e.ticker]||{};return`${e.ticker} (${e.theme}): mom=${s.momentum??'n/a'}/5, rs=${s.rs??'n/a'}/5, px=${s.price?fPr(s.price):'n/a'}`;}).join('\n');
       const result=await callClaude(claudeKey,SCAN_SYS,
-        `HEADLINES:\n${headlines||'(none fetched)'}\n\nALL ETF PRE-COMPUTED SCORES (evaluate every one):\n${scText}\n\nReturn JSON only.`,6000);
+        `HEADLINES:\n${headlines||'(none fetched)'}\n\nALL ETF PRE-COMPUTED SCORES (evaluate every one):\n${scText}\n\nReturn JSON only.`,8000);
 
       const now=new Date().toISOString();
       const enriched=(result.narratives||[]).map(n=>{
