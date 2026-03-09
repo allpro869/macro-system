@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Macro Intelligence System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07090e;--border:rgba(255,255,255,0.065);--border-hi:rgba(255,255,255,0.115);
+  --text:#f0f2f7;--muted:#8b90a0;--faint:#555a6e;
+  --blue:#60a5fa;--blue-bg:rgba(96,165,250,0.1);--blue-bd:rgba(96,165,250,0.3);
+  --green:#34d399;--green-bg:rgba(52,211,153,0.1);--green-bd:rgba(52,211,153,0.3);
+  --yellow:#fbbf24;--yellow-bg:rgba(251,191,36,0.1);--yellow-bd:rgba(251,191,36,0.3);
+  --orange:#f97316;--orange-bg:rgba(249,115,22,0.1);--orange-bd:rgba(249,115,22,0.3);
+  --red:#f87171;--red-bg:rgba(248,113,113,0.1);--red-bd:rgba(248,113,113,0.3);
+  --purple:#a78bfa;--purple-bg:rgba(167,139,250,0.1);--purple-bd:rgba(167,139,250,0.3);
+}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;font-size:14px;line-height:1.6;overscroll-behavior:none;min-height:100vh;letter-spacing:-0.1px;
+  background-image:radial-gradient(ellipse 90% 45% at 50% -5%,rgba(96,165,250,0.07) 0%,transparent 65%),radial-gradient(ellipse 55% 35% at 85% 105%,rgba(167,139,250,0.05) 0%,transparent 60%);}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(96,165,250,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,0.015) 1px,transparent 1px);background-size:40px 40px;}
+#root{position:relative;z-index:1}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#252832;border-radius:2px}
+button{transition:all 0.12s ease;cursor:pointer}button:active{transform:translateY(1px)!important}
+input::placeholder{color:var(--faint)}
+
+/* ── Header ── */
+.app-header{background:linear-gradient(180deg,#131721 0%,#0e1119 100%);border-bottom:1px solid rgba(255,255,255,0.07);box-shadow:0 4px 24px rgba(0,0,0,0.5);position:sticky;top:0;z-index:100;}
+.header-inner{max-width:720px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:88px;}
+.logo-block{display:flex;flex-direction:column;gap:6px}
+.logo-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--blue);text-transform:uppercase;opacity:0.9}
+.logo-title{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1}.logo-title span{color:var(--blue)}
+.tab-row{display:flex;gap:2px;border-bottom:1px solid rgba(255,255,255,0.07);max-width:720px;margin:0 auto;padding:0 20px;overflow-x:auto}
+.tab-pill{position:relative;padding:11px 16px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;cursor:pointer;border:none;background:transparent;color:var(--faint);white-space:nowrap;transition:color 0.15s;border-radius:8px 8px 0 0;letter-spacing:0.8px;text-transform:uppercase;}
+.tab-pill:hover{color:var(--muted)}
+.tab-pill.active{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,0.07) 0%,rgba(255,255,255,0.03) 100%);box-shadow:0 1px 0 rgba(255,255,255,0.10) inset;border:1px solid rgba(255,255,255,0.10);border-bottom:1px solid #11141c;margin-bottom:-1px;}
+.tab-pill.active::after{content:'';position:absolute;top:0;left:10%;right:10%;height:1.5px;background:linear-gradient(90deg,transparent,rgba(96,165,250,0.7),transparent);}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;background:rgba(96,165,250,0.15);color:var(--blue);font-family:'JetBrains Mono',monospace;font-size:9px;padding:1px 5px;border-radius:10px;margin-left:5px;}
+
+/* ── Layout ── */
+.page{max-width:720px;margin:0 auto;padding:36px 24px 120px}
+
+/* ── Cards ── */
+.card{background:linear-gradient(160deg,#191e2a 0%,#0f1219 100%);border:1px solid var(--border);border-top:1px solid var(--border-hi);border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,0.05) inset,0 8px 24px rgba(0,0,0,0.5);transition:box-shadow 0.2s,transform 0.2s;}
+.card:hover{box-shadow:0 1px 0 rgba(255,255,255,0.07) inset,0 12px 36px rgba(0,0,0,0.6);transform:translateY(-1px);}
+.card-p{padding:32px 32px}
+
+/* ── Badges ── */
+.badge{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:4px;border:1px solid;text-transform:uppercase;white-space:nowrap;display:inline-block;}
+.b-entry{color:var(--green);background:var(--green-bg);border-color:var(--green-bd)}
+.b-hold{color:var(--yellow);background:var(--yellow-bg);border-color:var(--yellow-bd)}
+.b-exit{color:var(--orange);background:var(--orange-bg);border-color:var(--orange-bd)}
+.b-new{color:var(--purple);background:var(--purple-bg);border-color:var(--purple-bd)}
+.b-def{color:var(--purple);background:var(--purple-bg);border-color:var(--purple-bd)}
+.b-inv{color:#ff4d4d;background:rgba(255,77,77,0.12);border-color:rgba(255,77,77,0.35);font-weight:700;letter-spacing:0.3px}
+.b-top{color:#fbbf24;background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.3)}
+.b-warn{color:var(--red);background:var(--red-bg);border-color:var(--red-bd)}
+.b-info{color:var(--blue);background:var(--blue-bg);border-color:var(--blue-bd)}
+
+/* ── Type ── */
+.lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.page-title{font-size:28px;font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin-bottom:8px}
+.page-sub{font-size:13px;color:var(--muted);line-height:2.0;letter-spacing:0.1px}
+
+/* ── Buttons ── */
+.btn{border:none;border-radius:8px;padding:10px 20px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s;letter-spacing:0.5px;}
+.btn-p{background:var(--blue);color:#07090e;}.btn-p:hover{box-shadow:0 4px 20px rgba(96,165,250,0.4);filter:brightness(1.05);}
+.btn-p:disabled{background:#1e2535;color:var(--faint);cursor:not-allowed;transform:none!important;box-shadow:none;filter:none;}
+.btn-g{background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid var(--border)}.btn-g:hover{color:var(--text);background:rgba(255,255,255,0.1)}
+.btn-sm{padding:6px 13px;font-size:11px}
+
+/* ── Inputs ── */
+.inp{background:#0a0d14;border:1px solid rgba(255,255,255,0.07);box-shadow:0 2px 10px rgba(0,0,0,0.5) inset;color:var(--text);border-radius:8px;padding:10px 13px;font-family:'Syne',sans-serif;font-size:13px;width:100%;outline:none;transition:border-color 0.15s;}
+.inp:focus{border-color:rgba(96,165,250,0.45)!important;box-shadow:0 0 0 3px rgba(96,165,250,0.10)!important;}
+
+/* ── Score ring ── */
+.ring{border-radius:50%;border:2.5px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;}
+.pips{display:flex;gap:5px;margin-top:4px}.pip{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.1);transition:background 0.3s;flex-shrink:0}
+
+/* ── Grids ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ── Tags ── */
+.etag{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--muted);background:rgba(255,255,255,0.05);border:1px solid var(--border);padding:3px 9px;border-radius:4px;}
+.etag-a{color:var(--blue);background:var(--blue-bg);border-color:var(--blue-bd)}
+.stag{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--green);background:var(--green-bg);border:1px solid var(--green-bd);padding:3px 9px;border-radius:4px;}
+
+/* ── Misc boxes ── */
+.inv-box{background:rgba(249,115,22,0.06);border:1px solid rgba(249,115,22,0.2);border-radius:10px;padding:14px 18px;}
+.info-box{background:rgba(96,165,250,0.06);border:1px solid rgba(96,165,250,0.15);border-radius:10px;padding:12px 16px;}
+.warn-box{background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:10px;padding:12px 16px;}
+.cbadge{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green);background:var(--green-bg);border:1px solid var(--green-bd);padding:4px 11px;border-radius:5px;}
+
+/* ── Section heading ── */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.st{font-size:15px;font-weight:700}
+
+/* ── Rows ── */
+.log-item{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}.log-item:last-child{border-bottom:none}
+.urow{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border)}.urow:last-child{border-bottom:none}
+.drow{display:flex;align-items:flex-start;gap:16px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,0.04)}.drow:last-child{border-bottom:none}
+
+/* ── Stocks layer ── */
+.stock-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.01);}
+.stock-row:last-child{border-bottom:none;border-radius:0 0 8px 8px}
+.stock-row:first-child{border-radius:8px 8px 0 0}
+.stock-layer{border:1px solid rgba(52,211,153,0.15);border-radius:10px;overflow:hidden;margin-top:14px;}
+.stock-layer-head{padding:8px 14px;background:rgba(52,211,153,0.05);border-bottom:1px solid rgba(52,211,153,0.1);display:flex;align-items:center;justify-content:space-between}
+
+/* ── Empty state ── */
+.empty-s{text-align:center;padding:64px 20px;color:var(--faint)}
+.empty-s .ic{font-size:36px;margin-bottom:14px;opacity:0.35}
+
+/* ── Countdown ── */
+.cdown{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.cdown svg{transform:rotate(-90deg)}
+.cdown-inner{position:absolute;text-align:center}
+
+/* ── Animations ── */
+@keyframes pulse{0%,100%{opacity:0.2}50%{opacity:0.9}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ani{animation:fadeUp 0.3s ease both}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite;display:inline-block}
+</style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo,useCallback}=React;
+const SK='macro_v5';
+const GIST_ID='f14239ccf2a2f0f2e51763c087b5e282';
+const GIST_FILE='macro_portfolio.json';
+
+// ─── GitHub Gist Sync ─────────────────────────────────────────────────────────
+async function gistLoad(token){
+  if(!token)return null;
+  try{
+    const r=await fetch(`https://api.github.com/gists/${GIST_ID}`,
+      {headers:{'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json'}});
+    if(!r.ok)return null;
+    const d=await r.json();
+    const raw=d.files?.[GIST_FILE]?.content;
+    return raw?JSON.parse(raw):null;
+  }catch{return null;}
+}
+
+async function gistSave(token,data){
+  if(!token)return false;
+  try{
+    const r=await fetch(`https://api.github.com/gists/${GIST_ID}`,{
+      method:'PATCH',
+      headers:{'Authorization':`token ${token}`,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},
+      body:JSON.stringify({files:{[GIST_FILE]:{content:JSON.stringify(data,null,2)}}})
+    });
+    return r.ok;
+  }catch{return false;}
+}
+const CQ='Q1 2026';
+const DEFENSIVES=['GLD','TLT'];
+const COMMODITY_ETFS=['GLD','TLT','CPER','GSG']; // ETF-only — no stock layer regardless of play_type
+
+const QUARTER_ENDS=[new Date('2026-03-31'),new Date('2026-06-30'),new Date('2026-09-30'),new Date('2026-12-31')];
+function getNextQE(){const now=new Date();return QUARTER_ENDS.find(d=>d>now)||QUARTER_ENDS[3];}
+function daysUntil(d){return Math.max(0,Math.ceil((d-new Date())/(864e5)));}
+
+// ─── ETF Universe ─────────────────────────────────────────────────────────────
+const DEFAULT_UNIVERSE=[
+  {ticker:'QQQ', name:'Invesco QQQ Trust',              theme:'US Tech / AI',           aum:'$200B+',def:false},
+  {ticker:'SOXX',name:'iShares Semiconductor ETF',      theme:'Semiconductors',         aum:'$12B',  def:false},
+  {ticker:'XLE', name:'Energy Select SPDR',             theme:'Energy',                 aum:'$35B',  def:false},
+  {ticker:'XOP', name:'SPDR S&P Oil & Gas E&P',         theme:'Oil & Gas E&P',          aum:'$3B',   def:false},
+  {ticker:'XLF', name:'Financial Select SPDR',          theme:'Financials (Large Cap)', aum:'$45B',  def:false},
+  {ticker:'KRE', name:'SPDR S&P Regional Banking',      theme:'Regional Banks',         aum:'$4B',   def:false},
+  {ticker:'XLI', name:'Industrial Select SPDR',         theme:'Industrials',            aum:'$25B',  def:false},
+  {ticker:'XLB', name:'Materials Select SPDR',          theme:'Materials',              aum:'$7B',   def:false},
+  {ticker:'XLV', name:'Health Care Select SPDR',        theme:'Healthcare',             aum:'$40B',  def:false},
+  {ticker:'XME', name:'SPDR S&P Metals & Mining',       theme:'Metals & Mining',        aum:'$2B',   def:false},
+  {ticker:'COPX',name:'Global X Copper Miners ETF',     theme:'Copper / Critical Minerals', aum:'$2B', def:false},
+  {ticker:'CPER',name:'United States Copper Index Fund',  theme:'Copper Price (Metal)',        aum:'$0.3B',def:false,commodity:true},
+  {ticker:'URA', name:'Global X Uranium ETF',           theme:'Uranium / Nuclear',      aum:'$3B',   def:false},
+  {ticker:'LIT', name:'Global X Lithium & Battery Tech',theme:'Lithium & Battery',      aum:'$1B',   def:false},
+  {ticker:'XHB', name:'SPDR S&P Homebuilders',          theme:'Homebuilders',           aum:'$2B',   def:false},
+  {ticker:'ITA', name:'iShares US Aerospace & Defense', theme:'Defence',                aum:'$7B',   def:false},
+  {ticker:'EEM', name:'iShares MSCI Emerging Markets',  theme:'Emerging Markets',       aum:'$20B',  def:false},
+  {ticker:'EWJ', name:'iShares MSCI Japan',             theme:'Japan',                  aum:'$9B',   def:false},
+  {ticker:'EZU', name:'iShares MSCI Eurozone',          theme:'Eurozone',               aum:'$6B',   def:false},
+  {ticker:'FXI', name:'iShares China Large-Cap',        theme:'China',                  aum:'$5B',   def:false},
+  {ticker:'GLD', name:'SPDR Gold Shares',               theme:'Gold',                   aum:'$75B',  def:true},
+  {ticker:'TLT', name:'iShares 20+ Year Treasury Bond', theme:'Long Bonds',             aum:'$50B',  def:true},
+  {ticker:'ICLN',name:'iShares Global Clean Energy',    theme:'Clean Energy',           aum:'$2B',   def:false},
+  {ticker:'XLU', name:'Utilities Select SPDR',          theme:'Utilities / AI Power',   aum:'$18B',  def:false},
+  {ticker:'CIBR',name:'First Trust Cybersecurity ETF',  theme:'Cybersecurity',          aum:'$6B',   def:false},
+  {ticker:'WCLD',name:'WisdomTree Cloud Computing ETF', theme:'Cloud Computing',        aum:'$1B',   def:false},
+  {ticker:'JETS',name:'US Global Jets ETF',             theme:'Airlines / Travel',      aum:'$1B',   def:false},
+  {ticker:'GSG', name:'iShares S&P GSCI Commodity',     theme:'Broad Commodities',      aum:'$1B',   def:false},
+];
+
+const YEARLY_RETURNS=[
+  {y:2006,strat:26.8,spy:13.7},{y:2007,strat:32.4,spy:3.2},{y:2008,strat:2.9,spy:-38.3},
+  {y:2009,strat:19.5,spy:23.5},{y:2010,strat:21.8,spy:12.8},{y:2011,strat:16.0,spy:-0.2},
+  {y:2012,strat:6.0,spy:13.5},{y:2013,strat:19.9,spy:29.7},{y:2014,strat:4.8,spy:11.3},
+  {y:2015,strat:-9.0,spy:-0.8},{y:2016,strat:17.2,spy:9.6},{y:2017,strat:22.8,spy:19.4},
+  {y:2018,strat:-7.2,spy:-6.3},{y:2019,strat:17.3,spy:28.8},{y:2020,strat:24.4,spy:16.2},
+  {y:2021,strat:26.7,spy:27.0},{y:2022,strat:-19.0,spy:-19.5},{y:2023,strat:33.3,spy:24.3},
+  {y:2024,strat:20.9,spy:23.3},{y:2025,strat:31.2,spy:16.4},
+];
+
+// ─── Data fetching ─────────────────────────────────────────────────────────────
+// All price data via Yahoo Finance (free, no rate limit, no API key needed)
+// TwelveData used ONLY for ETF holdings endpoint (top 3 stocks by weight)
+
+async function fetchYahoo(ticker){
+  const url=`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=7mo`;
+  const proxies=[
+    ()=>fetch(url,{signal:AbortSignal.timeout(8000)}),
+    ()=>fetch(`https://query2.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=7mo`,{signal:AbortSignal.timeout(8000)}),
+    ()=>fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,{signal:AbortSignal.timeout(12000)}),
+    ()=>fetch(`https://corsproxy.io/?${encodeURIComponent(url)}`,{signal:AbortSignal.timeout(12000)}),
+  ];
+  for(const ep of proxies){
+    try{
+      const r=await ep(); if(!r.ok)continue;
+      const raw=await r.json();
+      const d=raw.contents?JSON.parse(raw.contents):raw;
+      const res=d?.chart?.result?.[0]; if(!res)continue;
+      const meta=res.meta;
+      const price=meta.regularMarketPrice??meta.previousClose;
+      const prev=meta.chartPreviousClose??meta.previousClose;
+      const ts=res.timestamp||[];
+      const closes=res.indicators?.quote?.[0]?.close||[];
+      const history=ts.map((t,i)=>({date:new Date(t*1000).toISOString().slice(0,10),close:closes[i]})).filter(x=>x.close!=null);
+      return{price,chg1d:prev?(price-prev)/prev:null,history,source:'Yahoo'};
+    }catch{}
+  }
+  return null;
+}
+
+// Fetch all tickers from Yahoo in parallel batches of 8, with progress callback
+async function fetchAllPrices(tickers, onProgress){
+  const results={};
+  const batchSize=8;
+  for(let i=0;i<tickers.length;i+=batchSize){
+    const batch=tickers.slice(i,i+batchSize);
+    if(onProgress)onProgress(i,tickers.length,batch);
+    const res=await Promise.all(batch.map(t=>fetchYahoo(t)));
+    batch.forEach((t,j)=>{if(res[j])results[t]=res[j];});
+    // Small stagger between batches to avoid hammering proxies
+    if(i+batchSize<tickers.length)await new Promise(r=>setTimeout(r,400));
+  }
+  return results;
+}
+
+// Quote-only (for portfolio/universe price display — uses same Yahoo endpoint, history included for free)
+async function fetchQuoteOnly(ticker){
+  return fetchYahoo(ticker);
+}
+
+// ETF holdings — TwelveData only (no Yahoo equivalent). Requires TD key.
+async function fetchETFHoldings(etfTicker,tdKey){
+  if(!tdKey)return[];
+  try{
+    const r=await fetch(`https://api.twelvedata.com/etf/holdings?symbol=${etfTicker}&apikey=${tdKey}`,{signal:AbortSignal.timeout(10000)});
+    const d=await r.json();
+    if(d.status==='error'||!d.holdings)return[];
+    return(d.holdings||[]).slice(0,3).map(h=>({t:h.symbol,n:h.name||h.symbol,weight:h.weight}));
+  }catch{return[];}
+}
+
+
+function calcMom(h){
+  if(!h||h.length<100)return null;
+  const r=h[h.length-22]?.close,s=h[Math.max(0,h.length-130)]?.close;
+  if(!r||!s)return null;
+  const ret=(r-s)/s;
+  if(ret<-0.20)return 0;if(ret<-0.10)return 1;if(ret<0)return 2;if(ret<0.10)return 3;if(ret<0.20)return 4;return 5;
+}
+
+function calcRS(h,spyH){
+  if(!h||!spyH||h.length<100||spyH.length<100)return null;
+  const g=arr=>{const r=arr[arr.length-22]?.close,s=arr[Math.max(0,arr.length-130)]?.close;return r&&s?(r-s)/s:null;};
+  const e=g(h),spy=g(spyH);if(e==null||spy==null)return null;
+  const a=e-spy;
+  if(a<-0.15)return 0;if(a<-0.05)return 1;if(a<0)return 2;if(a<0.05)return 3;if(a<0.15)return 4;return 5;
+}
+
+async function fetchRSS(url){
+  for(const p of[`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}&count=15`,`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`]){
+    try{
+      const r=await fetch(p,{signal:AbortSignal.timeout(8000)});if(!r.ok)continue;
+      const d=await r.json();
+      if(d.items)return d.items.map(i=>`${i.title}: ${(i.description||'').replace(/<[^>]+>/g,'').slice(0,150)}`).join('\n');
+      if(d.contents){const ms=[...d.contents.matchAll(/<title><!\[CDATA\[(.*?)\]\]><\/title>|<title>(.*?)<\/title>/g)];return ms.slice(1,16).map(m=>m[1]||m[2]||'').filter(Boolean).join('\n');}
+    }catch{}
+  }
+  return null;
+}
+
+const RSS_FEEDS=[
+  {l:'Reuters',url:'https://feeds.reuters.com/reuters/businessNews'},
+  {l:'MarketWatch',url:'https://feeds.marketwatch.com/marketwatch/marketpulse/'},
+  {l:'FT',url:'https://www.ft.com/rss/home/uk'},
+];
+
+async function callClaude(key,system,user,maxTok=2500){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:maxTok,system,messages:[{role:'user',content:user}]})
+  });
+  const d=await r.json();
+  if(d.error)throw new Error(d.error.message);
+  const text=(d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  // Strip markdown fences if present
+  const clean=text.replace(/^```(?:json)?\s*/,'').replace(/\s*```\s*$/,'').trim();
+  // Try direct parse first
+  try{return JSON.parse(clean);}catch{}
+  // Try extracting the outermost {...} block (handles truncation of trailing items)
+  const start=clean.indexOf('{');
+  if(start===-1)throw new Error('No JSON object in response');
+  let depth=0,end=-1;
+  for(let i=start;i<clean.length;i++){
+    if(clean[i]==='{')depth++;
+    else if(clean[i]==='}'){depth--;if(depth===0){end=i;break;}}
+  }
+  if(end!==-1){try{return JSON.parse(clean.slice(start,end+1));}catch{}}
+  // Last resort: truncation recovery — close any open arrays/objects
+  let fixed=clean.slice(start);
+  const stack=[];
+  for(const ch of fixed){if(ch==='{')stack.push('}');else if(ch==='[')stack.push(']');else if(ch==='}'||ch===']')stack.pop();}
+  // Remove trailing incomplete property (find last complete comma-separated item)
+  fixed=fixed.replace(/,\s*(?:"[^"]*"\s*:\s*)?[^,}\]]*$/,'');
+  fixed+=stack.reverse().join('');
+  try{return JSON.parse(fixed);}catch(e){throw new Error('Could not parse Claude response as JSON: '+e.message);}
+}
+
+// ─── Helpers ───────────────────────────────────────────────────────────────────
+const sCfg=(s,max=15)=>{
+  const p=s/max;
+  if(p>=0.733)return{color:'var(--green)',bg:'var(--green-bg)',bd:'var(--green-bd)',label:'ENTRY',cls:'b-entry'};
+  if(p>=0.600)return{color:'var(--yellow)',bg:'var(--yellow-bg)',bd:'var(--yellow-bd)',label:'HOLD',cls:'b-hold'};
+  return{color:'var(--orange)',bg:'var(--orange-bg)',bd:'var(--orange-bd)',label:'EXIT',cls:'b-exit'};
+};
+const fP=(v,d=1)=>v==null?'—':(v>=0?'+':'')+( v*100).toFixed(d)+'%';
+const fPr=v=>v==null?'—':'$'+Number(v).toFixed(2);
+
+// ─── UI Atoms ─────────────────────────────────────────────────────────────────
+function Ring({score,max=15,size=54}){
+  const c=sCfg(score,max);
+  return<div className="ring" style={{width:size,height:size,borderColor:c.color,background:c.bg}}>
+    <div style={{fontFamily:'JetBrains Mono',fontWeight:800,fontSize:size*0.33,lineHeight:1,color:c.color}}>{score}</div>
+    <div style={{fontFamily:'JetBrains Mono',fontSize:9,color:'var(--faint)',marginTop:1}}>/{max}</div>
+  </div>;
+}
+
+function Pips({v,max=5,color}){
+  return<div className="pips">{Array.from({length:max}).map((_,i)=><div key={i} className="pip" style={i<v?{background:color}:{}}/>)}</div>;
+}
+
+function ScoreDims({scores,total,cfg}){
+  return<div style={{display:'flex',gap:18,flexWrap:'wrap',alignItems:'flex-end'}}>
+    {[{k:'momentum',l:'Momentum'},{k:'rs',l:'RS vs SPY'},{k:'policy',l:'Policy'}].map(d=>(
+      <div key={d.k}>
+        <div className="lbl" style={{marginBottom:4}}>{d.l}</div>
+        <Pips v={scores?.[d.k]||0} max={5} color={cfg.color}/>
+      </div>
+    ))}
+    <div style={{marginLeft:'auto',fontFamily:'JetBrains Mono',fontSize:12,color:cfg.color,fontWeight:700}}>{total}/15</div>
+  </div>;
+}
+
+function PChip({d,loading}){
+  if(loading)return<span style={{fontFamily:'JetBrains Mono',fontSize:11,color:'var(--faint)'}}>…</span>;
+  if(!d)return<span style={{fontFamily:'JetBrains Mono',fontSize:11,color:'var(--faint)'}}>—</span>;
+  const col=d.chg1d>=0?'var(--green)':'var(--red)';
+  return<span style={{fontFamily:'JetBrains Mono',fontSize:12}}>
+    <span style={{color:'var(--text)'}}>{fPr(d.price)}</span>
+    {' '}<span style={{color:col,fontSize:10}}>{fP(d.chg1d)}</span>
+    {d.source&&<span style={{color:'var(--faint)',fontSize:9,marginLeft:4}}>{d.source}</span>}
+  </span>;
+}
+
+function QuarterCountdown(){
+  const [days,setDays]=useState(0);
+  const qe=getNextQE();
+  useEffect(()=>{const u=()=>setDays(daysUntil(qe));u();const id=setInterval(u,60000);return()=>clearInterval(id);},[]);
+  const total=91,r=40,circ=2*Math.PI*r;
+  const pct=Math.min(days,total)/total;
+  const dash=circ*(1-pct);
+  const urg=days<=7?'var(--red)':days<=21?'var(--orange)':'var(--blue)';
+  const qLabel=qe.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  return<div className="card card-p" style={{display:'flex',alignItems:'center',gap:28,marginBottom:20}}>
+    <div className="cdown" style={{width:96,height:96,flexShrink:0}}>
+      <svg width="96" height="96" viewBox="0 0 96 96">
+        <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="6"/>
+        <circle cx="48" cy="48" r={r} fill="none" stroke={urg} strokeWidth="6"
+          strokeDasharray={circ} strokeDashoffset={dash} strokeLinecap="round"
+          style={{transition:'stroke-dashoffset 1s ease'}}/>
+      </svg>
+      <div className="cdown-inner">
+        <div style={{fontFamily:'JetBrains Mono',fontWeight:800,fontSize:24,color:urg,lineHeight:1}}>{days}</div>
+        <div style={{fontFamily:'JetBrains Mono',fontSize:9,color:'var(--faint)',marginTop:1}}>DAYS</div>
+      </div>
+    </div>
+    <div style={{flex:1}}>
+      <div className="lbl" style={{marginBottom:8}}>Quarter-End Countdown</div>
+      <div style={{fontSize:20,fontWeight:800,letterSpacing:-0.5,marginBottom:6,lineHeight:1.2}}>
+        {days===0?'Rescore today!':days===1?'Rescore tomorrow':`${days} days to rescore`}
+      </div>
+      <div style={{fontSize:13,color:'var(--muted)',marginBottom:8}}>
+        Next rebalance: <strong style={{color:'var(--text)'}}>{qLabel}</strong>
+      </div>
+      <div style={{fontSize:12,color:'var(--faint)',lineHeight:1.7}}>
+        {days<=14&&<span style={{color:urg,fontWeight:600}}>⚠ Action required soon — </span>}
+        Run <strong style={{color:'var(--blue)'}}>Rescore</strong> at quarter end · Run <strong style={{color:'var(--blue)'}}>Scanner</strong> for new narratives · Review <strong style={{color:'var(--blue)'}}>Invalidation</strong> monthly
+      </div>
+    </div>
+  </div>;
+}
+
+// Stock layer component — fetches from TwelveData/Yahoo and displays
+function StockLayer({stocks,priceData,loading}){
+  if(!stocks||stocks.length===0)return null;
+  const perTheme=Math.round(100/3);
+  const perStock=Math.round(perTheme/stocks.length);
+  return<div className="stock-layer">
+    <div className="stock-layer-head">
+      <div style={{display:'flex',gap:8,alignItems:'center'}}>
+        <span className="lbl" style={{color:'var(--green)'}}>Stock Positions</span>
+        <span style={{fontSize:11,color:'var(--faint)'}}>Top {stocks.length} by ETF weight · ~{perStock}% each</span>
+      </div>
+      {loading&&<span style={{fontSize:10,color:'var(--faint)',fontFamily:'JetBrains Mono'}}>Loading prices…</span>}
+    </div>
+    {stocks.map((s,i)=>{
+      const pd=priceData[s.t];
+      return<div key={s.t} className="stock-row">
+        <span className="stag">{s.t}</span>
+        <span style={{flex:1,fontSize:13,fontWeight:600}}>{s.n}</span>
+        {s.weight!=null&&<span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--faint)'}}>{(s.weight*100).toFixed(1)}% ETF wt</span>}
+        {pd?<span style={{fontFamily:'JetBrains Mono',fontSize:12,textAlign:'right',minWidth:120}}>
+          <span style={{color:'var(--text)'}}>{fPr(pd.price)}</span>
+          {' '}<span style={{color:pd.chg1d>=0?'var(--green)':'var(--red)',fontSize:10}}>{fP(pd.chg1d)}</span>
+        </span>:<span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--faint)',minWidth:80,textAlign:'right'}}>{loading?'…':'—'}</span>}
+      </div>;
+    })}
+  </div>;
+}
+
+// ─── Portfolio Tab ─────────────────────────────────────────────────────────────
+function PortfolioTab({portfolio,priceData,priceLoading,onRemove,logs}){
+  const held=portfolio.filter(p=>p.signal!=='EXIT');
+  return<div className="page">
+    <QuarterCountdown/>
+
+    <div className="g3" style={{marginBottom:20}}>
+      {[
+        {label:'Active Themes',value:held.length||'—',sub:'Equal weighted by theme'},
+        {label:'Stock Positions',value:held.filter(p=>!p.defensive).reduce((n,p)=>(n+(p.stocks?.length||0)),0)||'—',sub:'~equal weight within theme'},
+        {label:'ETF-Only Positions',value:held.filter(p=>p.defensive).length||'—',sub:'GLD / TLT held as ETF'},
+      ].map((s,i)=>(
+        <div key={i} className="card ani" style={{padding:'20px 22px',animationDelay:`${i*0.05}s`}}>
+          <div className="lbl" style={{marginBottom:10}}>{s.label}</div>
+          <div style={{fontSize:32,fontWeight:800,fontFamily:'JetBrains Mono',letterSpacing:-1,lineHeight:1}}>{s.value}</div>
+          <div style={{fontSize:12,color:'var(--muted)',marginTop:6}}>{s.sub}</div>
+        </div>
+      ))}
+    </div>
+
+    {held.length===0
+      ?<div className="empty-s">
+          <div className="ic">◫</div>
+          <div style={{fontSize:15,fontWeight:700,color:'var(--muted)',marginBottom:10}}>No holdings yet</div>
+          <p style={{maxWidth:340,margin:'0 auto',lineHeight:1.8,fontSize:13}}>
+            Run the <strong style={{color:'var(--blue)'}}>Scanner</strong> to identify active narratives,
+            then add positions. Each theme maps to its top 3 stocks by ETF weight.
+            GLD and TLT are held as ETFs directly.
+          </p>
+        </div>
+      :held.map((p,i)=>{
+          const cfg=sCfg(p.total||0);
+          return<div key={p.id} className="card ani" style={{marginBottom:16,padding:'24px 28px',animationDelay:`${i*0.04}s`}}>
+            <div style={{display:'flex',gap:16,alignItems:'flex-start'}}>
+              <Ring score={p.total||0}/>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:'flex',gap:7,flexWrap:'wrap',marginBottom:8,alignItems:'center'}}>
+                  <span className={`badge ${cfg.cls}`}>{cfg.label}</span>
+                  {p.defensive&&<span className="badge b-def">ETF-ONLY</span>}
+                  <span className="etag etag-a">{p.etf}</span>
+                  <span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--faint)'}}>{p.weight}% theme wt</span>
+                </div>
+                <div style={{fontSize:19,fontWeight:800,marginBottom:10,letterSpacing:-0.5,lineHeight:1.25}}>{p.name}</div>
+                <div style={{fontSize:14,color:'var(--muted)',lineHeight:2.0,marginBottom:18}}>{p.description}</div>
+                <ScoreDims scores={p.scores} total={p.total} cfg={cfg}/>
+                <div style={{display:'flex',gap:10,marginTop:10,alignItems:'center',flexWrap:'wrap'}}>
+                  <span style={{fontSize:12,color:'var(--faint)'}}>ETF:</span>
+                  <PChip d={priceData[p.etf]} loading={priceLoading}/>
+                </div>
+              </div>
+              <button className="btn btn-g btn-sm" onClick={()=>onRemove(p.id)}>Remove</button>
+            </div>
+
+            {/* Stock layer or ETF-only note */}
+            {p.defensive
+              ?null
+              :<StockLayer stocks={p.stocks} priceData={priceData} loading={priceLoading}/>
+            }
+
+            {p.invalidationConditions?.length>0&&(
+              <div className="inv-box" style={{marginTop:14}}>
+                <div className="lbl" style={{color:'var(--orange)',marginBottom:10}}>⚠ Thesis Break Conditions</div>
+                {p.invalidationConditions.map((c,j)=>(
+                  <div key={j} style={{fontSize:12,color:'rgba(240,242,247,0.6)',display:'flex',gap:8,marginBottom:5,lineHeight:1.6}}>
+                    <span style={{color:'var(--orange)',flexShrink:0}}>×</span>{c}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>;
+        })
+    }
+
+    {logs.length>0&&<>
+      <div className="sh" style={{marginTop:32}}><div className="st">Decision Log</div></div>
+      <div className="card" style={{padding:'4px 22px'}}>
+        {logs.slice(0,8).map(l=>(
+          <div key={l.id} className="log-item">
+            <div style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--faint)',flexShrink:0,paddingTop:3,minWidth:84}}>{l.date}</div>
+            <div style={{width:8,height:8,borderRadius:'50%',flexShrink:0,marginTop:6,background:l.type==='ENTRY'?'var(--green)':l.type==='EXIT'?'var(--orange)':'var(--blue)'}}/>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>{l.action} <span style={{fontSize:11,color:'var(--faint)'}}>· {l.theme}</span></div>
+              <div style={{fontSize:12,color:'var(--muted)',lineHeight:1.6}}>{l.detail}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>}
+  </div>;
+}
+
+// ─── StocksInline — fetches live Yahoo prices for Claude-suggested stocks ──────
+function StocksInline({stocks}){
+  const [prices,setPrices]=useState({});
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    if(!stocks?.length){setLoading(false);return;}
+    Promise.all(stocks.map(async s=>[s.t,await fetchYahoo(s.t)]))
+      .then(res=>{const d={};res.forEach(([t,v])=>{if(v)d[t]=v;});setPrices(d);})
+      .finally(()=>setLoading(false));
+  },[stocks?.map(s=>s.t).join(',')]);
+  return<div style={{marginTop:16}}>
+    <div className="lbl" style={{marginBottom:10,color:'var(--green)'}}>Top Stocks · Claude suggested · prices via Yahoo</div>
+    <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+      {stocks.map(s=>{
+        const pd=prices[s.t];
+        return<div key={s.t} style={{background:'rgba(52,211,153,0.06)',border:'1px solid var(--green-bd)',borderRadius:10,padding:'12px 16px',minWidth:110,flex:'1 1 110px',maxWidth:160}}>
+          <div className="stag" style={{marginBottom:6}}>{s.t}</div>
+          {loading?<div style={{fontSize:10,color:'var(--faint)',fontFamily:'JetBrains Mono'}}>Loading…</div>
+          :pd?<>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:14,fontWeight:700,color:'var(--text)'}}>{fPr(pd.price)}</div>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:11,color:pd.chg1d>=0?'var(--green)':'var(--red)',marginTop:2}}>{fP(pd.chg1d)}</div>
+          </>:<div style={{fontSize:10,color:'var(--faint)',fontFamily:'JetBrains Mono'}}>No price</div>}
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
+// ─── Progress Bar ─────────────────────────────────────────────────────────────
+function ProgressBar({steps, currentStep, label}){
+  const pct=steps>0?Math.round((currentStep/steps)*100):0;
+  return<div style={{marginBottom:24}}>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+      <div style={{fontFamily:'JetBrains Mono',fontSize:11,color:'var(--blue)',letterSpacing:1}}>{label}</div>
+      <div style={{fontFamily:'JetBrains Mono',fontSize:11,color:'var(--muted)'}}>{currentStep}/{steps} · {pct}%</div>
+    </div>
+    <div style={{height:4,background:'rgba(255,255,255,0.06)',borderRadius:4,overflow:'hidden'}}>
+      <div style={{height:'100%',width:pct+'%',background:'linear-gradient(90deg,var(--blue),rgba(96,165,250,0.6))',borderRadius:4,transition:'width 0.4s ease'}}/>
+    </div>
+    <div style={{display:'flex',gap:6,flexWrap:'wrap',marginTop:10}}>
+      {Array.from({length:steps}).map((_,i)=>(
+        <div key={i} style={{flex:1,minWidth:28,height:3,borderRadius:2,background:i<currentStep?'var(--blue)':i===currentStep?'rgba(96,165,250,0.4)':'rgba(255,255,255,0.06)',transition:'background 0.3s'}}/>
+      ))}
+    </div>
+  </div>;
+}
+
+// ─── Scanner Tab ──────────────────────────────────────────────────────────────
+const SCAN_SYS=`You are a macro investment analyst running a quarterly ETF rotation scan.
+
+You receive:
+1. Recent financial news headlines
+2. Pre-computed momentum (0-5) and RS vs SPY (0-5) scores from real price data for EVERY ETF in the universe
+
+YOUR TASK: Evaluate EVERY ETF in the universe. For each one, decide if there is a credible investable macro narrative right now and score it across 3 dimensions:
+- momentum: USE EXACTLY the pre-computed value provided — do not change it
+- rs: USE EXACTLY the pre-computed value provided — do not change it
+- policy_tailwind (0-5): 0=active opposition|1=headwinds|2=neutral|3=supportive|4=strong committed|5=explicit multi-year programme
+
+PLAY TYPE — for each ETF scoring ≥7, classify the underlying investment thesis:
+- "metal": the thesis is about the commodity/metal price itself (e.g. copper demand, gold safe-haven, uranium shortage). Hold ETF only, no stock layer. Suggest pure-commodity alternative ETF if one exists.
+- "equity": thesis is about company earnings, margins, or sector re-rating. Use top 3 stocks.
+- "both": both commodity price AND equity re-rating in play. Use top 3 stocks but note commodity exposure.
+Default to "equity" for all non-commodity ETFs (tech, financials, industrials, healthcare etc).
+
+Rules:
+- Every ETF must appear in your output, even if total=0
+- EXCLUDED SECTORS: Do NOT score or recommend biotech/pharma ETFs (IBB, XBI, etc) or REIT ETFs (VNQ, IYR, etc). XLV (broad healthcare) is permitted. If any such ETF appears, assign total=0 and signal=EXIT.
+- Only ETFs with total ≥7 need a full name/description/notes — others can have name="" description=""
+- scores_3d.total = momentum + rs + policy (max 15). Signal: ≥11=ENTRY, 9-10=HOLD, ≤8=EXIT
+- top_stocks: for play_type="metal", write []. For "equity"/"both", list top 3 stock tickers by market cap weight. For GLD/TLT always write [].
+- commodity_etf: for play_type="metal", suggest the best pure-commodity ETF ticker (e.g. "CPER" for copper, "UNG" for gas). Otherwise null.
+- policy_reason: one sentence (required for score ≥7, else "")
+- qualitative_notes: 2 sentences on narrative strength (required for score ≥7, else "")
+- invalidation_trigger: one sentence (required for score ≥7, else "")
+
+Return ONLY valid JSON (no markdown):
+{"narratives":[{"id":"etf_ticker_lowercase","name":"...","description":"...","etf":"QQQ","new_this_quarter":true,"play_type":"equity","commodity_etf":null,"policy_tailwind":4,"policy_reason":"...","qualitative_notes":"...","top_stocks":["NVDA","MSFT","AAPL"],"scores_3d":{"momentum":3,"rs":3,"policy":4,"total":10,"signal":"HOLD"},"invalidation_trigger":"..."}]}`;
+
+const PORTFOLIO_SYS=`You are a macro portfolio manager selecting the best 4 positions for the next quarter from ETF narratives that have passed a quantitative screen.
+
+PORTFOLIO CONSTRUCTION RULES (applied automatically after your picks):
+- 4 picks → 25% each (100% invested)
+- 3 picks available → 25% each + 25% GLD buffer automatically added
+- 2 picks available → 33.3% each + 33.3% GLD automatically added
+- 1 pick available → 33.3% + 33.3% GLD + 33.3% cash
+Always return your top 4 ranked picks (or all available if fewer than 4 qualify).
+
+Selection criteria:
+- Cycle positioning: prefer early/mid cycle over late-cycle or crowded trades
+- Catalysts: near-term events (policy, earnings, data) that could accelerate the theme
+- Correlation: avoid doubling up — if two narratives are highly correlated, pick the stronger only
+- Conviction asymmetry: most asymmetric risk/reward based on current news
+- Diversification: aim for themes from different sectors/geographies
+
+FORWARD RETURN POTENTIAL — for each pick estimate a realistic quarterly return range:
+- return_base: base-case % if thesis plays out as expected (e.g. "+12%")
+- return_bull: bull-case % if catalysts fire strongly (e.g. "+28%")
+- return_bear: bear-case % if thesis stalls or headwinds hit (e.g. "-8%")
+Be honest — use historical analogues and current setup. A theme with no near-term catalyst should have a modest base case even if the long-term story is strong.
+
+Return ONLY valid JSON:
+{"top4":[{"etf":"XLE","rank":1,"conviction":"HIGH|MEDIUM","cycle_stage":"EARLY|MID|LATE","catalyst":"one sentence","why":"one sentence on why this beats alternatives","warning":"one sentence key risk or null","return_base":"+10%","return_bull":"+22%","return_bear":"-7%"}],"portfolio_note":"2 sentences on construction — diversification, macro regime, key risks","allocation_note":"one sentence on final allocation including any GLD/cash buffer"}`;
+
+async function callClaudePortfolio(key, entries){
+  const entryList=entries.map(n=>`${n.etf} (score ${n.scores_3d?.total}/15, mom=${n.scores_3d?.momentum}, rs=${n.scores_3d?.rs}, policy=${n.scores_3d?.policy}): ${n.name} — ${n.description}`).join('\n');
+  return callClaude(key,PORTFOLIO_SYS,
+    `ENTRY-SCORED NARRATIVES (${entries.length} candidates, pick best 4):\n\n${entryList}\n\nReturn JSON only.`,2000);
+}
+
+function ScannerTab({claudeKey,tdKey,portfolio,onAdd,onRemove,universe}){
+  const [narrs,setNarrs]=useState([]);
+  const [portfolioPick,setPortfolioPick]=useState(null);
+  const [loading,setLoading]=useState(false);
+  const [err,setErr]=useState(null);
+  const [progress,setProgress]=useState({step:0,total:0,phase:''});
+  const [filter,setFilter]=useState('ALL');
+  const [expanded,setExpanded]=useState({});
+  const [scanDate,setScanDate]=useState(null);
+  const portIds=new Set(portfolio.map(p=>p.id));
+
+  async function run(){
+    if(!claudeKey){alert('Add Anthropic API key in Settings');return;}
+    setLoading(true);setErr(null);
+    const tickers=[...universe.map(e=>e.ticker),'SPY'];
+    const priceBatches=Math.ceil(tickers.length/8);
+    const totalSteps=1+priceBatches+1+1+1; // rss + batches + compute + scan claude + portfolio claude
+    setProgress({step:0,total:totalSteps,phase:'Starting…'});
+    try{
+      setProgress({step:0,total:totalSteps,phase:'Fetching RSS headlines…'});
+      const feeds=await Promise.all(RSS_FEEDS.map(f=>fetchRSS(f.url)));
+      const headlines=RSS_FEEDS.map((f,i)=>feeds[i]?`=== ${f.l} ===\n${feeds[i]}`:'').filter(Boolean).join('\n\n').slice(0,3500);
+      setProgress({step:1,total:totalSteps,phase:'Fetching ETF price history from Yahoo…'});
+
+      let batchNum=0;
+      const pd=await fetchAllPrices(tickers,(i,total,batch)=>{
+        batchNum++;
+        setProgress({step:1+batchNum,total:totalSteps,phase:`Prices: ${batch.join(', ')} (${i+1}–${Math.min(i+8,total)} of ${total})`});
+      });
+      const spyH=pd['SPY']?.history||[];
+
+      setProgress({step:1+priceBatches,total:totalSteps,phase:'Computing momentum & RS scores…'});
+      const comp={};
+      universe.forEach(e=>{
+        const h=pd[e.ticker]?.history||[];
+        comp[e.ticker]={momentum:calcMom(h),rs:calcRS(h,spyH),price:pd[e.ticker]?.price,chg1d:pd[e.ticker]?.chg1d,source:pd[e.ticker]?.source};
+      });
+
+      setProgress({step:totalSteps-2,total:totalSteps,phase:'Claude Haiku evaluating all ETFs…'});
+      const scText=universe.map(e=>{const s=comp[e.ticker]||{};return`${e.ticker} (${e.theme}): mom=${s.momentum??'n/a'}/5, rs=${s.rs??'n/a'}/5, px=${s.price?fPr(s.price):'n/a'}`;}).join('\n');
+      const result=await callClaude(claudeKey,SCAN_SYS,
+        `HEADLINES:\n${headlines||'(none fetched)'}\n\nALL ETF PRE-COMPUTED SCORES (evaluate every one):\n${scText}\n\nReturn JSON only.`,6000);
+
+      const now=new Date().toISOString();
+      const enriched=(result.narratives||[]).map(n=>{
+        const es=comp[n.etf]||{};
+        const mom=n.scores_3d?.momentum??es.momentum??2;
+        const rs=n.scores_3d?.rs??es.rs??2;
+        const pol=n.scores_3d?.policy??n.policy_tailwind??2;
+        const t3=mom+rs+pol;
+        const sig=t3>=11?'ENTRY':t3>=9?'HOLD':'EXIT';
+        const stocks=(n.top_stocks||[]).filter(Boolean).map(t=>({t,n:t,weight:null}));
+        return{...n,
+          scores_3d:{momentum:mom,rs,policy:pol,total:t3,signal:sig},
+          stocks, stocksLoaded:stocks.length>0,
+          scanned_at:now,priceNow:es.price,chg1d:es.chg1d,priceSource:es.source};
+      })
+      .filter(n=>n.scores_3d.total>=7)
+      .sort((a,b)=>b.scores_3d.total-a.scores_3d.total);
+
+      // Second Claude call — portfolio construction from ENTRY signals
+      const entries=enriched.filter(n=>n.scores_3d.signal==='ENTRY');
+      let pick=null;
+      if(entries.length>0){
+        setProgress({step:totalSteps-1,total:totalSteps,phase:`Claude selecting top 4 from ${entries.length} ENTRY signals…`});
+        try{ pick=await callClaudePortfolio(claudeKey,entries); }
+        catch(e){ console.warn('Portfolio pick failed:',e); }
+      }
+      setProgress({step:totalSteps,total:totalSteps,phase:'Complete!'});
+
+      // Merge conviction data into narratives
+      const pickMap={};
+      (pick?.top4||[]).forEach(p=>{ pickMap[p.etf]={...p}; });
+      const final=enriched.map(n=>({...n,pick:pickMap[n.etf]||null}));
+      setNarrs(final);setPortfolioPick(pick);setScanDate(now);
+    }catch(e){setErr(e.message);}
+    finally{setLoading(false);setStatus('');}
+  }
+
+  // Fetch holdings when a narrative is expanded
+  function toggleExpand(n){
+    setExpanded(e=>({...e,[n.id]:!e[n.id]}));
+  }
+
+  const getSig=n=>n.scores_3d?.signal||'EXIT';
+  const filtered=filter==='ALL'?narrs:narrs.filter(n=>getSig(n)===filter);
+  const counts={ALL:narrs.length,ENTRY:narrs.filter(n=>getSig(n)==='ENTRY').length,HOLD:narrs.filter(n=>getSig(n)==='HOLD').length,EXIT:narrs.filter(n=>getSig(n)==='EXIT').length};
+
+  return<div className="page">
+    <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:24,gap:16,flexWrap:'wrap'}}>
+      <div>
+        <div className="lbl" style={{marginBottom:6}}>Quarterly · Evaluates every ETF · One Claude call</div>
+        <div className="page-title">Narrative <span style={{color:'var(--blue)'}}>Scanner</span></div>
+        <div className="page-sub">Scores all 29 ETFs — nothing missed. Claude picks best 4 positions with gold/cash fallback rules.</div>
+      </div>
+      <button className="btn btn-p" onClick={run} disabled={loading}>{loading?<><span className="spin">◌</span> Scanning…</>:'▶ Run Scan'}</button>
+    </div>
+
+    <div className="info-box" style={{marginBottom:16,fontSize:12,lineHeight:1.8}}>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:6}}>
+        <span className="cbadge">~$0.00 RSS headlines</span>
+        <span className="cbadge">~$0.00 Yahoo prices (free)</span>
+        <span className="cbadge">~$0.02–0.04 two Claude Haiku calls (scan + portfolio pick)</span>
+      </div>
+      <span style={{color:'var(--muted)'}}>Momentum &amp; RS computed from real price data. Claude scores policy tailwind only — qualitative context provided as notes.</span>
+    </div>
+
+    {!tdKey&&<div className="warn-box" style={{marginBottom:14,fontSize:12,color:'var(--yellow)'}}>⚠ No TwelveData key — using Yahoo only for prices. ETF holdings lookup requires TwelveData key to fetch top stocks.</div>}
+
+    {loading&&<div className="card card-p ani" style={{marginBottom:16}}>
+      <ProgressBar steps={progress.total} currentStep={progress.step} label={progress.phase}/>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        {['RSS Feeds','Yahoo Prices','Momentum + RS','Claude Haiku'].map((d,i)=>{
+          const stepMap=[0,1,progress.total-1,progress.total];
+          const done=progress.step>stepMap[i],active=progress.step===stepMap[i]||(!done&&progress.step>stepMap[i-1|0]);
+          return<span key={d} style={{fontFamily:'JetBrains Mono',fontSize:9,padding:'4px 12px',borderRadius:4,border:'1px solid',
+            color:done?'var(--green)':active?'var(--blue)':'var(--faint)',
+            background:done?'var(--green-bg)':active?'var(--blue-bg)':'transparent',
+            borderColor:done?'var(--green-bd)':active?'var(--blue-bd)':'rgba(255,255,255,0.07)',
+            animation:active?'pulse 1.4s infinite':undefined}}>{done?'✓ ':''}{d}</span>;
+        })}
+      </div>
+    </div>}
+
+    {err&&<div style={{background:'var(--red-bg)',border:'1px solid var(--red-bd)',borderRadius:10,padding:'14px 18px',fontFamily:'JetBrains Mono',fontSize:12,color:'var(--red)',marginBottom:14}}>Error: {err}</div>}
+
+    {!loading&&narrs.length>0&&<>
+      {scanDate&&<div style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--muted)',marginBottom:16,padding:'8px 14px',background:'rgba(255,255,255,0.03)',border:'1px solid var(--border)',borderRadius:7}}>
+        Scanned: <strong style={{color:'var(--text)'}}>{new Date(scanDate).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</strong> — re-run quarterly
+      </div>}
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:18}}>
+        {['ALL','ENTRY','HOLD','EXIT'].map(f=>{
+          const cols={ALL:'var(--text)',ENTRY:'var(--green)',HOLD:'var(--yellow)',EXIT:'var(--orange)'};
+          const bgs={ALL:'rgba(255,255,255,0.05)',ENTRY:'var(--green-bg)',HOLD:'var(--yellow-bg)',EXIT:'var(--orange-bg)'};
+          const act=filter===f;
+          return<button key={f} onClick={()=>setFilter(f)} style={{background:act?bgs[f]:'transparent',border:`1px solid ${act?cols[f]:'var(--border)'}`,borderRadius:20,padding:'5px 16px',fontFamily:'JetBrains Mono',fontSize:10,color:act?cols[f]:'var(--faint)',cursor:'pointer',transition:'all 0.15s'}}>{f} ({counts[f]||0})</button>;
+        })}
+      </div>
+      {/* Portfolio note from Claude */}
+      {portfolioPick?.portfolio_note&&<div style={{marginBottom:16,padding:'14px 18px',background:'rgba(52,211,153,0.04)',border:'1px solid var(--green-bd)',borderRadius:10,fontSize:14,lineHeight:2.0,color:'rgba(240,242,247,0.75)'}}>
+        <div style={{display:'flex',gap:10,alignItems:'center',marginBottom:8,flexWrap:'wrap'}}>
+          <div className="lbl" style={{color:'var(--green)'}}>Claude Portfolio View · Q1 2026</div>
+          {portfolioPick.top4?.length!=null&&<span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--blue)',background:'var(--blue-bg)',border:'1px solid var(--blue-bd)',padding:'2px 8px',borderRadius:4}}>{portfolioPick.top4.length} positions → {portfolioPick.top4.length===4?'25% each':portfolioPick.top4.length===3?'25% each + 25% GLD':portfolioPick.top4.length===2?'33.3% each + 33.3% GLD':'33.3% + 33.3% GLD + 33.3% cash'}</span>}
+        </div>
+        <div style={{marginBottom:portfolioPick.allocation_note?10:0}}>{portfolioPick.portfolio_note}</div>
+        {portfolioPick.allocation_note&&<div style={{fontSize:12,color:'var(--blue)',borderTop:'1px solid rgba(96,165,250,0.15)',paddingTop:8,marginTop:4}}>⚖ {portfolioPick.allocation_note}</div>}
+      </div>}
+      {/* top4Ids = Claude's ranked top 4, fallback to score-sorted if no pick */}
+      {(()=>{
+        const top4Ids=portfolioPick?.top4?.length>0
+          ?new Set(portfolioPick.top4.map(p=>p.etf).slice(0,4))
+          :new Set(narrs.filter(n=>getSig(n)==='ENTRY'&&!n.invalidated).slice(0,4).map(n=>n.etf));
+        return filtered.map((n,i)=>{
+        const cfg=sCfg(n.scores_3d?.total||0,15);
+        const isExp=expanded[n.id],inP=portIds.has(n.id);
+        const isDef=DEFENSIVES.includes(n.etf);
+        const isCommodityOnly=n.play_type==='metal'||COMMODITY_ETFS.includes(n.etf);
+        const isTop4=top4Ids.has(n.etf);
+        return<div key={n.id} className="card ani" style={{marginBottom:16,padding:'24px 28px',cursor:'pointer',animationDelay:`${i*0.04}s`,position:'relative',overflow:'hidden',opacity:n.invalidated?0.5:1,transition:'opacity 0.2s'}}
+          onClick={()=>toggleExpand(n)}>
+          <div style={{position:'absolute',top:0,left:0,height:2.5,width:(n.scores_3d?.total/15*100)+'%',background:cfg.color,borderRadius:'14px 0 0 0'}}/>
+          <div style={{display:'flex',gap:16,alignItems:'flex-start'}}>
+            <div style={{flex:1}}>
+              <div style={{display:'flex',gap:7,flexWrap:'wrap',marginBottom:9,alignItems:'center'}}>
+                {n.invalidated
+                  ?<span className="badge b-inv">⚠ INVALIDATED — DO NOT ADD</span>
+                  :<span className={`badge ${cfg.cls}`}>{n.scores_3d?.signal||'—'}</span>
+                }
+                {n.new_this_quarter&&<span className="badge b-new">NEW</span>}
+                {inP&&<span className="badge b-info">IN PORTFOLIO</span>}
+                {isDef&&<span className="badge b-def">ETF-ONLY</span>}
+                {!isDef&&n.play_type==='metal'&&<span className="badge" style={{color:'#f59e0b',background:'rgba(245,158,11,0.08)',borderColor:'rgba(245,158,11,0.25)'}}>⬡ METAL PLAY</span>}
+                {!isDef&&n.play_type==='both'&&<span className="badge" style={{color:'#a78bfa',background:'rgba(167,139,250,0.08)',borderColor:'rgba(167,139,250,0.25)'}}>⬡ METAL+EQUITY</span>}
+                {isTop4&&<span className="badge b-top">{n.pick?.rank?`#${n.pick.rank} PICK`:'TOP 4'}</span>}
+                {n.pick?.conviction==='HIGH'&&<span className="badge" style={{color:'#34d399',background:'rgba(52,211,153,0.08)',borderColor:'rgba(52,211,153,0.25)'}}>HIGH CONVICTION</span>}
+                <span className="etag etag-a">{n.etf}</span>                {n.priceNow&&<span style={{fontFamily:'JetBrains Mono',fontSize:11,color:'var(--muted)'}}>
+                  {fPr(n.priceNow)} <span style={{color:n.chg1d>=0?'var(--green)':'var(--red)',fontSize:10}}>{fP(n.chg1d)}</span>
+                  {n.priceSource&&<span style={{color:'var(--faint)',fontSize:9,marginLeft:4}}>{n.priceSource}</span>}
+                </span>}
+              </div>
+              <div style={{fontSize:19,fontWeight:800,marginBottom:10,letterSpacing:-0.5,lineHeight:1.25}}>{n.name}</div>
+              <div style={{fontSize:14,color:'var(--muted)',lineHeight:2.0,marginBottom:18}}>{n.description}</div>
+              <div style={{display:'flex',gap:24,flexWrap:'wrap',alignItems:'flex-start'}}>
+                {[
+                  {k:'momentum', l:'Momentum',  v:n.scores_3d?.momentum, calc:true},
+                  {k:'rs',       l:'RS vs SPY', v:n.scores_3d?.rs,       calc:true},
+                  {k:'policy',   l:'Policy',    v:n.scores_3d?.policy,   calc:false},
+                ].map(d=>(
+                  <div key={d.k}>
+                    <div className="lbl" style={{marginBottom:5}}>
+                      {d.l}{d.calc&&<span style={{color:'var(--blue)',marginLeft:4,fontSize:8}}>CALC</span>}
+                    </div>
+                    <Pips v={d.v||0} max={5} color={cfg.color}/>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{flexShrink:0}}>
+              <Ring score={n.scores_3d?.total||0} max={15}/>
+            </div>
+          </div>
+
+          {isExp&&<div style={{marginTop:18,paddingTop:16,borderTop:'1px solid var(--border)'}} onClick={e=>e.stopPropagation()}>
+            {/* Claude portfolio pick reasoning */}
+            {n.pick&&<div style={{marginBottom:16,padding:'14px 16px',background:'rgba(52,211,153,0.04)',border:'1px solid var(--green-bd)',borderRadius:8}}>
+              <div style={{display:'flex',gap:10,alignItems:'center',marginBottom:10,flexWrap:'wrap'}}>
+                <div className="lbl" style={{color:'var(--green)'}}>Claude Pick #{n.pick.rank} of 4</div>
+                <span style={{fontFamily:'JetBrains Mono',fontSize:9,padding:'2px 8px',borderRadius:4,background:n.pick.conviction==='HIGH'?'rgba(52,211,153,0.12)':'rgba(251,191,36,0.1)',color:n.pick.conviction==='HIGH'?'var(--green)':'var(--yellow)',border:`1px solid ${n.pick.conviction==='HIGH'?'var(--green-bd)':'rgba(251,191,36,0.3)'}`}}>{n.pick.conviction} CONVICTION</span>
+                {n.pick.cycle_stage&&<span style={{fontFamily:'JetBrains Mono',fontSize:9,padding:'2px 8px',borderRadius:4,background:'rgba(255,255,255,0.04)',border:'1px solid var(--border)',color:'var(--muted)'}}>{n.pick.cycle_stage} CYCLE</span>}
+              </div>
+              {n.pick.catalyst&&<div style={{marginBottom:8}}><span style={{fontSize:10,color:'var(--faint)',fontFamily:'JetBrains Mono',marginRight:8}}>CATALYST</span><span style={{fontSize:14,color:'rgba(240,242,247,0.8)',lineHeight:1.9}}>{n.pick.catalyst}</span></div>}
+              {n.pick.why&&<div style={{marginBottom:8}}><span style={{fontSize:10,color:'var(--faint)',fontFamily:'JetBrains Mono',marginRight:8}}>WHY PICKED</span><span style={{fontSize:14,color:'rgba(240,242,247,0.8)',lineHeight:1.9}}>{n.pick.why}</span></div>}
+              {(n.pick.return_base||n.pick.return_bull||n.pick.return_bear)&&<div style={{display:'flex',gap:8,marginTop:10,marginBottom:n.pick.warning?8:0,flexWrap:'wrap'}}>
+                <div className="lbl" style={{width:'100%',marginBottom:4}}>Forward Return Estimate · 1 Quarter</div>
+                {n.pick.return_bear&&<div style={{flex:1,minWidth:80,padding:'8px 12px',background:'rgba(248,113,113,0.06)',border:'1px solid rgba(248,113,113,0.2)',borderRadius:6,textAlign:'center'}}>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:9,color:'var(--red)',letterSpacing:1,marginBottom:3}}>BEAR</div>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:15,fontWeight:700,color:'var(--red)'}}>{n.pick.return_bear}</div>
+                </div>}
+                {n.pick.return_base&&<div style={{flex:1,minWidth:80,padding:'8px 12px',background:'rgba(96,165,250,0.06)',border:'1px solid rgba(96,165,250,0.2)',borderRadius:6,textAlign:'center'}}>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:9,color:'var(--blue)',letterSpacing:1,marginBottom:3}}>BASE</div>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:15,fontWeight:700,color:'var(--blue)'}}>{n.pick.return_base}</div>
+                </div>}
+                {n.pick.return_bull&&<div style={{flex:1,minWidth:80,padding:'8px 12px',background:'rgba(52,211,153,0.06)',border:'1px solid rgba(52,211,153,0.2)',borderRadius:6,textAlign:'center'}}>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:9,color:'var(--green)',letterSpacing:1,marginBottom:3}}>BULL</div>
+                  <div style={{fontFamily:'JetBrains Mono',fontSize:15,fontWeight:700,color:'var(--green)'}}>{n.pick.return_bull}</div>
+                </div>}
+              </div>}
+              {n.pick.warning&&<div style={{marginTop:6,paddingTop:6,borderTop:'1px solid rgba(255,255,255,0.05)'}}><span style={{fontSize:10,color:'var(--orange)',fontFamily:'JetBrains Mono',marginRight:8}}>RISK</span><span style={{fontSize:12,color:'rgba(240,242,247,0.5)',lineHeight:1.7}}>{n.pick.warning}</span></div>}
+            </div>}
+            {/* Policy reason */}
+            {n.policy_reason&&<div style={{marginBottom:14}}>
+              <div className="lbl" style={{marginBottom:6,color:'var(--blue)'}}>Policy Assessment</div>
+              <div style={{fontSize:14,color:'rgba(240,242,247,0.7)',lineHeight:2.0}}>{n.policy_reason}</div>
+            </div>}
+            {/* Qualitative context */}
+            {n.qualitative_notes&&<div style={{marginBottom:14,padding:'12px 16px',background:'rgba(255,255,255,0.025)',border:'1px solid var(--border)',borderRadius:8}}>
+              <div className="lbl" style={{marginBottom:6}}>Qualitative Context · not scored</div>
+              <div style={{fontSize:14,color:'rgba(240,242,247,0.55)',lineHeight:2.0}}>{n.qualitative_notes}</div>
+            </div>}
+            {/* Play type: metal = ETF only + commodity suggestion; equity/both = stocks */}
+            {!isDef&&n.play_type==='metal'&&<div style={{marginTop:14,padding:'12px 16px',background:'rgba(245,158,11,0.05)',border:'1px solid rgba(245,158,11,0.2)',borderRadius:8}}>
+              <div className="lbl" style={{color:'#f59e0b',marginBottom:6}}>⬡ Metal Play — Hold ETF directly, no stock layer</div>
+              <div style={{fontSize:12,color:'rgba(240,242,247,0.55)',lineHeight:1.7}}>The thesis is driven by the commodity price, not mining company margins. Holding the ETF captures this without stock-specific risk.</div>
+              {n.commodity_etf&&<div style={{marginTop:8,display:'flex',alignItems:'center',gap:8}}>
+                <span style={{fontSize:11,color:'var(--faint)',fontFamily:'JetBrains Mono'}}>Pure-metal alternative:</span>
+                <span className="etag etag-a">{n.commodity_etf}</span>
+                <span style={{fontSize:11,color:'var(--muted)'}}>— direct commodity exposure, no mining risk</span>
+              </div>}
+            </div>}
+            {!isDef&&n.play_type!=='metal'&&n.stocks?.length>0&&<StocksInline stocks={n.stocks}/>}
+            {!isDef&&n.play_type!=='metal'&&(!n.stocks||n.stocks.length===0)&&<div style={{marginTop:14,fontSize:12,color:'var(--faint)',fontFamily:'JetBrains Mono'}}>No stocks suggested — re-run scan</div>}
+
+            {/* Invalidation */}
+            <div className="inv-box" style={{margin:'16px 0'}}>
+              <div className="lbl" style={{color:'var(--orange)',marginBottom:7}}>Invalidation Trigger</div>
+              <div style={{fontSize:14,color:'rgba(240,242,247,0.65)',lineHeight:2.0}}>{n.invalidation_trigger}</div>
+            </div>
+
+            <div style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:4}}>
+              <button className={`btn btn-sm ${inP?'btn-g':'btn-p'}`}
+                onClick={(e)=>{e.stopPropagation();inP?onRemove(n.id):onAdd({...n,stocks:n.stocks})}}
+                disabled={!!n.invalidated}>
+                {inP?'Remove from Portfolio':n.invalidated?'⚠ Invalidated — Cannot Add':'+ Add to Portfolio'}
+              </button>
+              <button className="btn btn-sm" onClick={(e)=>{e.stopPropagation();setNarrs(prev=>prev.map(x=>x.id===n.id?{...x,invalidated:!x.invalidated}:x));}}
+                style={{background:n.invalidated?'rgba(255,77,77,0.1)':'rgba(255,255,255,0.04)',border:`1px solid ${n.invalidated?'rgba(255,77,77,0.3)':'var(--border)'}`,color:n.invalidated?'#ff4d4d':'var(--faint)'}}>
+                {n.invalidated?'↩ Clear Invalidation':'⚠ Mark as Invalidated'}
+              </button>
+            </div>
+          </div>}
+        </div>;
+        })})()}
+    </>}
+
+    {!loading&&narrs.length===0&&!err&&<div className="empty-s">
+      <div className="ic">◎</div>
+      <div style={{fontSize:15,fontWeight:700,color:'var(--muted)',marginBottom:8}}>No scan run yet</div>
+      <p style={{maxWidth:420,margin:'0 auto',lineHeight:1.8,fontSize:13}}>Evaluates every ETF in the universe, scores each on 3 dimensions (momentum + RS computed from Yahoo prices, policy scored by Claude). All ETFs scoring ≥7 are shown — nothing is missed.</p>
+    </div>}
+  </div>;
+}
+
+// ─── Invalidation Tab ─────────────────────────────────────────────────────────
+const INV_SYS=`You monitor whether an investment thesis has been broken by a confirmed, implemented event.
+RULE: Flag TRIGGERED only on official, implemented actions — NOT threats, negotiations, speculation, or "reports suggest".
+Return ONLY valid JSON: {"triggered":false,"conditions_status":[{"condition":"...","status":"CLEAR|WATCH|TRIGGERED","evidence":"one sentence"}],"summary":"one sentence verdict"}`;
+
+function InvalidationTab({portfolio,claudeKey}){
+  const [checking,setChecking]=useState({});
+  const [results,setResults]=useState({});
+  const [ticked,setTicked]=useState({});
+  const held=portfolio.filter(p=>p.signal!=='EXIT');
+
+  async function aiCheck(pos){
+    if(!claudeKey){alert('Add Anthropic key in Settings');return;}
+    setChecking(c=>({...c,[pos.id]:true}));
+    try{
+      const feed=await fetchRSS(RSS_FEEDS[0].url)||await fetchRSS(RSS_FEEDS[1].url)||'No headlines available.';
+      const msg=`Position: ${pos.name} (${pos.etf})\nThesis break conditions:\n${(pos.invalidationConditions||[]).join('\n')}\n\nRecent headlines:\n${feed.slice(0,2000)}\n\nHave any conditions been triggered by confirmed, implemented events? JSON only.`;
+      const res=await callClaude(claudeKey,INV_SYS,msg,800);
+      setResults(x=>({...x,[pos.id]:res}));
+    }catch(e){setResults(x=>({...x,[pos.id]:{error:e.message}}));}
+    finally{setChecking(c=>({...c,[pos.id]:false}));}
+  }
+
+  return<div className="page">
+    <div style={{marginBottom:28}}>
+      <div className="lbl" style={{marginBottom:6}}>Monthly Review · One Claude call per position checked</div>
+      <div className="page-title">Invalidation <span style={{color:'var(--blue)'}}>Monitor</span></div>
+      <div className="page-sub">Monitors for confirmed thesis breaks. Monthly tick-box review + optional AI check per position.</div>
+    </div>
+
+    <div style={{background:'rgba(255,255,255,0.025)',border:'1px solid var(--border)',borderRadius:10,padding:'14px 18px',marginBottom:14,fontSize:13,color:'var(--muted)',lineHeight:1.9}}>
+      <strong style={{color:'var(--text)'}}>Thesis Break Rule: </strong>
+      Exit only on <strong style={{color:'var(--blue)'}}>confirmed, implemented policy</strong>. Must be: (1) officially announced with authority to implement, (2) specific enough to invalidate the thesis, (3) already in effect or with a concrete implementation date. "Reports suggest" or political threats never qualify.
+    </div>
+
+    <div className="info-box" style={{marginBottom:22,fontSize:12}}>
+      <span className="cbadge" style={{marginRight:8}}>~$0.00 manual tick-box</span>
+      <span className="cbadge">~$0.01–0.03 AI check · one call per position</span>
+    </div>
+
+    {held.length===0
+      ?<div className="empty-s"><div className="ic">✓</div><div style={{fontSize:14,fontWeight:600,color:'var(--muted)'}}>No positions to monitor</div></div>
+      :held.map((p,i)=>{
+        const res=results[p.id];
+        return<div key={p.id} className="card ani" style={{marginBottom:16,padding:'20px 24px',animationDelay:`${i*0.05}s`}}>
+          <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:14,marginBottom:14}}>
+            <div>
+              <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:7}}>
+                <span className="etag etag-a">{p.etf}</span>
+                {p.defensive&&<span className="badge b-def">ETF-ONLY</span>}
+              </div>
+              <div style={{fontSize:16,fontWeight:700,lineHeight:1.2}}>{p.name}</div>
+            </div>
+            <button className="btn btn-g btn-sm" onClick={()=>aiCheck(p)} disabled={checking[p.id]}>
+              {checking[p.id]?<><span className="spin">◌</span> Checking…</>:'🔍 AI Check'}
+            </button>
+          </div>
+          {p.invalidationConditions?.length>0&&(
+            <div className="inv-box" style={{marginBottom:res?14:0}}>
+              <div className="lbl" style={{color:'var(--orange)',marginBottom:10}}>Monthly Checklist — tick if met</div>
+              {p.invalidationConditions.map((c,j)=>{
+                const key=`${p.id}_${j}`,ck=ticked[key];
+                return<div key={j} style={{display:'flex',gap:10,marginBottom:8,cursor:'pointer',alignItems:'flex-start'}}
+                  onClick={()=>setTicked(t=>({...t,[key]:!t[key]}))}>
+                  <span style={{fontSize:17,color:ck?'var(--red)':'var(--orange)',flexShrink:0,lineHeight:1.3}}>{ck?'☑':'☐'}</span>
+                  <span style={{fontSize:13,color:ck?'var(--red)':'rgba(240,242,247,0.6)',lineHeight:1.6,textDecoration:ck?'line-through':'none'}}>{c}</span>
+                </div>;
+              })}
+              {Object.entries(ticked).some(([k,v])=>k.startsWith(p.id+'_')&&v)&&(
+                <div style={{marginTop:10,padding:'8px 14px',background:'var(--red-bg)',border:'1px solid var(--red-bd)',borderRadius:7,fontSize:13,color:'var(--red)',fontWeight:600}}>
+                  ⚠ Condition ticked — review thesis break rule and consider exit at month end
+                </div>
+              )}
+            </div>
+          )}
+          {res&&!res.error&&(
+            <div style={{background:res.triggered?'var(--red-bg)':'var(--green-bg)',border:`1px solid ${res.triggered?'var(--red-bd)':'var(--green-bd)'}`,borderRadius:10,padding:'14px 18px'}}>
+              <div style={{display:'flex',gap:10,alignItems:'center',marginBottom:10}}>
+                <span className={`badge ${res.triggered?'b-warn':'b-entry'}`}>{res.triggered?'BREAK DETECTED':'THESIS INTACT'}</span>
+                <span style={{fontSize:13,color:'var(--muted)'}}>{res.summary}</span>
+              </div>
+              {res.conditions_status?.map((cs,i)=>(
+                <div key={i} style={{display:'flex',gap:10,marginBottom:7,alignItems:'flex-start'}}>
+                  <span style={{fontFamily:'JetBrains Mono',fontSize:9,padding:'3px 8px',borderRadius:3,border:'1px solid',flexShrink:0,marginTop:1,
+                    color:cs.status==='TRIGGERED'?'var(--red)':cs.status==='WATCH'?'var(--yellow)':'var(--green)',
+                    background:cs.status==='TRIGGERED'?'var(--red-bg)':cs.status==='WATCH'?'var(--yellow-bg)':'var(--green-bg)',
+                    borderColor:cs.status==='TRIGGERED'?'var(--red-bd)':cs.status==='WATCH'?'var(--yellow-bd)':'var(--green-bd)',
+                  }}>{cs.status}</span>
+                  <div>
+                    <div style={{fontSize:12,color:'var(--muted)',marginBottom:2}}>{cs.condition}</div>
+                    <div style={{fontSize:12,color:'rgba(240,242,247,0.4)'}}>{cs.evidence}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {res?.error&&<div style={{fontSize:12,color:'var(--red)',fontFamily:'JetBrains Mono',marginTop:10}}>Error: {res.error}</div>}
+        </div>;
+      })
+    }
+  </div>;
+}
+
+// ─── Rescore Tab ──────────────────────────────────────────────────────────────
+const RESCORE_SYS=`Quarterly portfolio rescore. You receive pre-computed momentum and RS scores from real price data.
+Score ONLY policy tailwind (0-5) per position plus an action recommendation.
+SIGNALS: ENTRY≥11 (new only) | HOLD 9-10 (keep) | EXIT≤8 (exit at quarter end)
+Also identify new universe ETFs not held that would score ≥11.
+Return ONLY valid JSON:
+{"macro_note":"2 sentences.","positions":[{"id":"...","etf":"...","name":"...","policy_score":4,"policy_reason":"...","action":"HOLD|EXIT|WATCH"}],"new_candidates":[{"name":"...","etf":"...","momentum":4,"rs":4,"policy":4,"total":12,"thesis":"one sentence"}]}`;
+
+function RescoreTab({portfolio,claudeKey,tdKey,onApply}){
+  const [loading,setLoading]=useState(false);
+  const [progress,setProgress]=useState({step:0,total:0,phase:''});
+  const [results,setResults]=useState(null);
+  const [err,setErr]=useState(null);
+
+  async function run(){
+    if(!claudeKey){alert('Add Anthropic key in Settings');return;}
+    setLoading(true);setErr(null);setResults(null);
+    const held=portfolio.filter(p=>p.signal!=='EXIT');
+    const tickers=[...new Set([...held.map(p=>p.etf),...DEFAULT_UNIVERSE.map(e=>e.ticker),'SPY'])];
+    const priceBatches=Math.ceil(tickers.length/8);
+    const totalSteps=priceBatches+1+1; // price batches + compute + claude
+    setProgress({step:0,total:totalSteps,phase:'Starting…'});
+    try{
+      let batchNum=0;
+      const pd=await fetchAllPrices(tickers,(i,total,batch)=>{
+        batchNum++;
+        setProgress({step:batchNum,total:totalSteps,phase:`Prices: ${batch.join(', ')}`});
+      });
+      const spyH=pd['SPY']?.history||[];
+      setProgress({step:priceBatches,total:totalSteps,phase:'Computing momentum & RS scores…'});
+      const comp={};
+      DEFAULT_UNIVERSE.forEach(e=>{
+        const h=pd[e.ticker]?.history||[];
+        comp[e.ticker]={momentum:calcMom(h),rs:calcRS(h,spyH),price:pd[e.ticker]?.price};
+      });
+      setProgress({step:totalSteps-1,total:totalSteps,phase:'Claude Haiku scoring policy…'});
+      const hS=held.map(p=>{const s=comp[p.etf]||{};return`- ${p.etf} (${p.name}): mom=${s.momentum??'n/a'}/5, rs=${s.rs??'n/a'}/5, current=${p.total}/15 ${p.signal}`;}).join('\n');
+      const uS=DEFAULT_UNIVERSE.filter(e=>!held.find(p=>p.etf===e.ticker)).map(e=>{const s=comp[e.ticker]||{};return`- ${e.ticker} (${e.theme}): mom=${s.momentum??'n/a'}/5, rs=${s.rs??'n/a'}/5`;}).join('\n');
+      const parsed=await callClaude(claudeKey,RESCORE_SYS,`CURRENT HOLDINGS:\n${hS}\n\nREST OF UNIVERSE:\n${uS}\n\nReturn JSON only.`,3500);
+      setProgress({step:totalSteps,total:totalSteps,phase:'Complete!'});
+      setResults({...parsed,positions:(parsed.positions||[]).map(p=>{
+        const s=comp[p.etf]||{},mom=s.momentum??2,rs=s.rs??2,pol=p.policy_score??2,total=mom+rs+pol;
+        return{...p,momentum:mom,rs,total,signal:total>=11?'ENTRY':total>=9?'HOLD':'EXIT'};
+      })});
+    }catch(e){setErr(e.message);}
+    finally{setLoading(false);}
+  }
+
+  return<div className="page">
+    <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:24,gap:16,flexWrap:'wrap'}}>
+      <div>
+        <div className="lbl" style={{marginBottom:6}}>End of Quarter · One Claude call total</div>
+        <div className="page-title">Quarterly <span style={{color:'var(--blue)'}}>Rescore</span></div>
+        <div className="page-sub">Recomputes momentum & RS from Yahoo. Claude scores policy only.</div>
+      </div>
+      <button className="btn btn-p" onClick={run} disabled={loading}>{loading?<><span className="spin">◌</span> Rescoring…</>:`▶ Run ${CQ} Rescore`}</button>
+    </div>
+    <div className="info-box" style={{marginBottom:18,fontSize:12}}>
+      <span className="cbadge" style={{marginRight:8}}>~$0.00 Yahoo prices (unlimited)</span>
+      <span className="cbadge">~$0.01–0.05 one Claude Haiku call</span>
+    </div>
+    {loading&&<div className="card card-p ani" style={{marginBottom:16}}>
+      <ProgressBar steps={progress.total} currentStep={progress.step} label={progress.phase}/>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+        {['Yahoo Prices','Momentum + RS','Claude Haiku'].map((d,i)=>{
+          const stepMap=[0,progress.total-1,progress.total];
+          const done=progress.step>stepMap[i],active=!done&&progress.step>=stepMap[i];
+          return<span key={d} style={{fontFamily:'JetBrains Mono',fontSize:9,padding:'4px 12px',borderRadius:4,border:'1px solid',
+            color:done?'var(--green)':active?'var(--blue)':'var(--faint)',
+            background:done?'var(--green-bg)':active?'var(--blue-bg)':'transparent',
+            borderColor:done?'var(--green-bd)':active?'var(--blue-bd)':'rgba(255,255,255,0.07)',
+            animation:active?'pulse 1.4s infinite':undefined}}>{done?'✓ ':''}{d}</span>;
+        })}
+      </div>
+    </div>}
+    {err&&<div style={{background:'var(--red-bg)',border:'1px solid var(--red-bd)',borderRadius:10,padding:'14px 18px',fontFamily:'JetBrains Mono',fontSize:12,color:'var(--red)',marginBottom:14}}>Error: {err}</div>}
+    {results&&!loading&&<>
+      {results.macro_note&&<div style={{background:'rgba(255,255,255,0.025)',border:'1px solid var(--border)',borderRadius:10,padding:'14px 18px',marginBottom:18}}>
+        <div className="lbl" style={{marginBottom:8}}>Macro Backdrop</div>
+        <div style={{fontSize:13,color:'var(--muted)',lineHeight:1.9}}>{results.macro_note}</div>
+      </div>}
+      <div className="sh"><div className="st">Rescored Positions</div><button className="btn btn-p btn-sm" onClick={()=>onApply(results.positions)}>Apply All Scores</button></div>
+      {(results.positions||[]).map((pos,i)=>{
+        const cfg=sCfg(pos.total||0);
+        return<div key={pos.etf||i} className="card ani" style={{marginBottom:12,padding:'18px 22px',animationDelay:`${i*0.04}s`}}>
+          <div style={{display:'flex',gap:16,alignItems:'flex-start'}}>
+            <Ring score={pos.total||0}/>
+            <div style={{flex:1}}>
+              <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:8,flexWrap:'wrap'}}>
+                <span className={`badge ${cfg.cls}`}>{pos.signal}</span>
+                <span className="etag etag-a">{pos.etf}</span>
+                <span style={{fontSize:14,fontWeight:700}}>{pos.name}</span>
+              </div>
+              <div style={{display:'flex',gap:16,marginBottom:8,flexWrap:'wrap'}}>
+                {[{k:'momentum',l:'Momentum',v:pos.momentum,calc:true},{k:'rs',l:'RS vs SPY',v:pos.rs,calc:true},{k:'policy',l:'Policy',v:pos.policy_score,calc:false}].map(d=>(
+                  <div key={d.k}>
+                    <div className="lbl" style={{marginBottom:4}}>{d.l}{d.calc&&<span style={{color:'var(--blue)',marginLeft:4,fontSize:8}}>CALC</span>}</div>
+                    <Pips v={d.v||0} max={5} color={cfg.color}/>
+                  </div>
+                ))}
+              </div>
+              <div style={{fontSize:13,color:'var(--muted)',lineHeight:1.6}}>{pos.policy_reason}
+                {pos.action&&<span style={{color:'var(--text)',fontWeight:700}}> → {pos.action}</span>}
+              </div>
+            </div>
+          </div>
+        </div>;
+      })}
+      {(results.new_candidates||[]).length>0&&<>
+        <div className="sh" style={{marginTop:26}}><div className="st">New Candidates</div><span style={{fontSize:12,color:'var(--green)'}}>Scoring ≥11 — consider adding</span></div>
+        {results.new_candidates.map((c,i)=>(
+          <div key={i} className="card" style={{marginBottom:12,padding:'18px 22px',borderColor:'rgba(52,211,153,0.2)'}}>
+            <div style={{display:'flex',gap:16,alignItems:'flex-start'}}>
+              <Ring score={c.total||0}/>
+              <div style={{flex:1}}>
+                <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:8}}>
+                  <span className="badge b-new">NEW</span><span className="badge b-entry">ENTRY</span>
+                  <span className="etag etag-a">{c.etf}</span><span style={{fontSize:14,fontWeight:700}}>{c.name}</span>
+                </div>
+                <div style={{fontSize:13,color:'var(--muted)',lineHeight:1.6}}>{c.thesis}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </>}
+    </>}
+    {!loading&&!results&&!err&&<div className="empty-s">
+      <div className="ic">⟳</div>
+      <div style={{fontSize:15,fontWeight:700,color:'var(--muted)',marginBottom:10}}>Ready to rescore</div>
+      <p style={{maxWidth:360,margin:'0 auto',lineHeight:1.8,fontSize:13}}>Fetches prices via TwelveData (Yahoo fallback), computes momentum & RS locally, one Claude Haiku call for policy scores only.</p>
+      <div style={{marginTop:14,fontFamily:'JetBrains Mono',fontSize:12,color:'var(--faint)'}}>{portfolio.filter(p=>p.signal!=='EXIT').length} positions to rescore</div>
+    </div>}
+  </div>;
+}
+
+// ─── Universe Tab ─────────────────────────────────────────────────────────────
+const UNI_SYS=`You review ETFs that passed quantitative filters. Identify which represent genuinely NEW investable macro narrative themes not already covered by the existing universe.
+Criteria: category-leading ETF for that specific theme · clearly distinct theme · not a broad multi-sector fund.
+Return ONLY valid JSON:
+{"new_etfs":[{"ticker":"...","name":"...","theme":"...","why_new":"one sentence","add":true}],"summary":"one sentence"}`;
+
+function UniverseTab({claudeKey,tdKey,universe,onUpdateUniverse}){
+  const [prices,setPrices]=useState({});
+  const [priceLoading,setPriceLoading]=useState(false);
+  const [scanning,setScanning]=useState(false);
+  const [scanResults,setScanResults]=useState(null);
+  const [scanErr,setScanErr]=useState(null);
+
+  async function loadPrices(){
+    setPriceLoading(true);
+    setPrices({});
+    // Load in small batches with stagger so UI updates progressively
+    const tickers=universe.map(e=>e.ticker);
+    for(let i=0;i<tickers.length;i+=4){
+      const batch=tickers.slice(i,i+4);
+      const results=await Promise.all(batch.map(t=>fetchQuoteOnly(t)));
+      const update={};
+      batch.forEach((t,j)=>{if(results[j])update[t]=results[j];});
+      setPrices(prev=>({...prev,...update}));
+      if(i+4<tickers.length)await new Promise(r=>setTimeout(r,1500));
+    }
+    setPriceLoading(false);
+  }
+
+  async function runScan(){
+    if(!claudeKey){alert('Add Anthropic key in Settings');return;}
+    setScanning(true);setScanErr(null);setScanResults(null);
+    try{
+      const CANDIDATES=['BOTZ','ROBO','AIQ','WCLD','CLOU','HERO','ESPO','DRIV','KARS',
+        'COPX','URA','LIT','REMX','MOO','PDBC','SLV','HYG','EMB',
+        'SCHD','DVY','VYM','NOBL','XLU','REZ','XLRE','VNQ',
+        'KBWB','IAI','IPAY','FINX','XBI','IBB','PBW','ACES','SMOG',
+        'KWEB','CQQQ','MCHI','INDA','EWZ','EWT','EWY','VEA','VWO'];
+
+      // Check via TwelveData quote (quick, 1 credit each)
+      const results=[];
+      for(let i=0;i<CANDIDATES.length;i+=8){
+        const batch=CANDIDATES.slice(i,i+8);
+        const res=await Promise.all(batch.map(async t=>{
+          try{
+            const r=await fetch(`https://api.twelvedata.com/quote?symbol=${t}&apikey=${tdKey||'demo'}`,{signal:AbortSignal.timeout(6000)});
+            const d=await r.json();
+            if(d.status==='error'||!d.close)return null;
+            return{ticker:t,name:d.name||t,price:parseFloat(d.close),volume:parseFloat(d.volume||0)};
+          }catch{return null;}
+        }));
+        res.forEach(r=>{if(r&&r.price>0)results.push(r);});
+        await new Promise(r=>setTimeout(r,700));
+      }
+      const existing=universe.map(e=>`${e.ticker} (${e.theme})`).join(', ');
+      const candidates=results.map(r=>`${r.ticker} (${r.name})`).join(', ');
+      const parsed=await callClaude(claudeKey,UNI_SYS,`EXISTING UNIVERSE:\n${existing}\n\nCANDIDATES PASSING FILTERS:\n${candidates}\n\nIdentify genuinely new themes. Return JSON only.`,1500);
+      setScanResults(parsed);
+    }catch(e){setScanErr(e.message);}
+    finally{setScanning(false);}
+  }
+
+  useEffect(()=>{loadPrices();},[]);
+
+  return<div className="page">
+    <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:24,gap:16,flexWrap:'wrap'}}>
+      <div>
+        <div className="lbl" style={{marginBottom:6}}>ETF Scoring Universe · Press quarterly to scan</div>
+        <div className="page-title">ETF <span style={{color:'var(--blue)'}}>Universe</span></div>
+        <div className="page-sub">Scored quarterly for narrative selection. Stocks pulled from ETF holdings.</div>
+      </div>
+      <div style={{display:'flex',gap:8}}>
+        <button className="btn btn-g btn-sm" onClick={loadPrices} disabled={priceLoading}>{priceLoading?'Loading…':'↻ Prices'}</button>
+        <button className="btn btn-p btn-sm" onClick={runScan} disabled={scanning||!tdKey}>{scanning?<><span className="spin">◌</span> Scanning…</>:'▶ Scan for New ETFs'}</button>
+      </div>
+    </div>
+
+    <div style={{background:'rgba(255,255,255,0.025)',border:'1px solid var(--border)',borderRadius:10,padding:'14px 18px',marginBottom:14,fontSize:13,color:'var(--muted)',lineHeight:1.9}}>
+      <strong style={{color:'var(--text)'}}>Inclusion criteria: </strong>
+      Trading for &gt;1 year · AUM &gt;$500M · Avg daily volume &gt;500k shares · Single clear theme · Category-leading ETF for that theme (no duplicates). Review quarterly.
+    </div>
+
+    <div className="info-box" style={{marginBottom:18,fontSize:12}}>
+      <span className="cbadge" style={{marginRight:8}}>~$0.00 TwelveData metadata</span>
+      <span className="cbadge">~$0.01–0.03 one Claude call per scan</span>
+      <span style={{color:'var(--muted)',marginLeft:8,fontSize:11}}>You approve each addition — nothing auto-added.</span>
+    </div>
+
+    {!tdKey&&<div className="warn-box" style={{marginBottom:14,fontSize:12,color:'var(--yellow)'}}>⚠ TwelveData key required for universe scan and ETF holdings lookup.</div>}
+
+    {scanErr&&<div style={{background:'var(--red-bg)',border:'1px solid var(--red-bd)',borderRadius:10,padding:'14px 18px',fontFamily:'JetBrains Mono',fontSize:12,color:'var(--red)',marginBottom:14}}>Error: {scanErr}</div>}
+
+    {scanResults&&<div style={{marginBottom:22}}>
+      <div className="sh"><div className="st">Scan Results</div><span style={{fontSize:12,color:'var(--muted)'}}>{scanResults.summary}</span></div>
+      {(scanResults.new_etfs||[]).filter(e=>e.add).length===0
+        ?<div style={{background:'var(--green-bg)',border:'1px solid var(--green-bd)',borderRadius:10,padding:'14px 18px',fontSize:13,color:'var(--green)'}}>✓ Universe is current — no new category-leading ETFs identified</div>
+        :(scanResults.new_etfs||[]).filter(e=>e.add).map((e,i)=>(
+          <div key={i} className="card" style={{marginBottom:10,padding:'16px 20px',borderColor:'rgba(52,211,153,0.2)'}}>
+            <div style={{display:'flex',alignItems:'flex-start',gap:14}}>
+              <div style={{flex:1}}>
+                <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:7}}>
+                  <span className="badge b-new">NEW</span>
+                  <span className="etag etag-a">{e.ticker}</span>
+                  <span style={{fontSize:14,fontWeight:700}}>{e.name}</span>
+                </div>
+                <div style={{fontSize:12,color:'var(--muted)',lineHeight:1.6,marginBottom:4}}>{e.theme}</div>
+                <div style={{fontSize:12,color:'rgba(240,242,247,0.5)',lineHeight:1.6}}>{e.why_new}</div>
+              </div>
+              {!e.added
+                ?<button className="btn btn-p btn-sm" onClick={()=>{onUpdateUniverse(u=>[...u,{ticker:e.ticker,name:e.name,theme:e.theme,aum:'—',def:false}]);setScanResults(r=>r?{...r,new_etfs:r.new_etfs.map(x=>x.ticker===e.ticker?{...x,added:true}:x)}:r);}}>+ Add</button>
+                :<span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--green)',paddingTop:4}}>✓ Added</span>}
+            </div>
+          </div>
+        ))
+      }
+    </div>}
+
+    <div className="card" style={{overflow:'hidden',marginBottom:22}}>
+      {universe.map((e,i)=>{
+        const pd=prices[e.ticker];
+        return<div key={e.ticker} className="urow ani" style={{animationDelay:`${i*0.02}s`,background:e.def?'rgba(167,139,250,0.025)':''}}>
+          <div style={{fontFamily:'JetBrains Mono',fontSize:12,fontWeight:700,color:'var(--blue)',width:58,flexShrink:0}}>{e.ticker}</div>
+          <div style={{flex:1}}>
+            <div style={{fontSize:13,fontWeight:600}}>{e.name}</div>
+            <div style={{fontSize:11,color:'var(--muted)',marginTop:2}}>{e.theme}</div>
+          </div>
+          {e.def&&<span className="badge b-def" style={{fontSize:8,flexShrink:0}}>ETF-ONLY</span>}
+          {e.aum&&<span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--faint)',minWidth:48,textAlign:'right',flexShrink:0}}>{e.aum}</span>}
+          {pd?<>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:12,textAlign:'right',minWidth:72,flexShrink:0}}>
+              {fPr(pd.price)}<span style={{fontSize:9,color:'var(--faint)',marginLeft:3}}>{pd.source}</span>
+            </div>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:11,textAlign:'right',minWidth:56,color:pd.chg1d>=0?'var(--green)':'var(--red)',flexShrink:0}}>{fP(pd.chg1d)}</div>
+          </>:<div style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--faint)',minWidth:130,textAlign:'right',flexShrink:0}}>{priceLoading?'Loading…':'—'}</div>}
+          <button className="btn btn-g btn-sm" style={{fontSize:9,padding:'3px 8px',marginLeft:4,flexShrink:0}} onClick={()=>onUpdateUniverse(u=>u.filter(x=>x.ticker!==e.ticker))}>×</button>
+        </div>;
+      })}
+    </div>
+
+    <div className="lbl" style={{marginBottom:10}}>Excluded — alternatives in universe above</div>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+      {['IAU→GLD','SMH→SOXX','ITB→XHB','ILF','ARKG','IVV→SPY'].map(e=><span key={e} className="etag" style={{opacity:0.4,textDecoration:'line-through'}}>{e}</span>)}
+    </div>
+  </div>;
+}
+
+// ─── Strategy Tab ─────────────────────────────────────────────────────────────
+function StrategyTab(){
+  const [showAll,setShowAll]=useState(false);
+  const beats=YEARLY_RETURNS.filter(r=>r.strat>r.spy).length;
+
+  return<div className="page">
+    <div style={{marginBottom:28}}>
+      <div className="lbl" style={{marginBottom:6}}>Rules & Framework</div>
+      <div className="page-title">Strategy <span style={{color:'var(--blue)'}}>Guide</span></div>
+      <div className="page-sub">Rules-based macro thematic rotation. Quarterly rebalance. Stock-level execution.</div>
+    </div>
+
+    {[
+      {title:'Overview',body:'Macro thematic ETF rotation strategy backtested 2006–2025: 14.79% CAGR vs SPY 8.87%. Quarterly rebalancing. Monthly invalidation checks replace mechanical stops — exits are thesis-driven, not price-level. Execution is at the stock level: each active theme maps to its top 3 stocks by ETF weight. Defensives (GLD, TLT) held as ETFs directly.'},
+      {title:'3-Dimension Scoring (max 15)',dims:[
+        {n:'Momentum (0–5)',d:'6M skip 1M ETF price return, computed automatically from TwelveData/Yahoo history. 0=Down>20% | 1=Down 10-20% | 2=Down 0-10% | 3=Up 0-10% | 4=Up 10-20% | 5=Up>20%'},
+        {n:'RS vs SPY (0–5)',d:'ETF 6M return minus SPY 6M return, computed automatically. 0=Under>15pp | 1=Under 5-15pp | 2=Under 0-5pp | 3=Out 0-5pp | 4=Out 5-15pp | 5=Out>15pp'},
+        {n:'Policy Tailwind (0–5)',d:'Confirmed govt/CB support, scored by Claude Haiku from news. 0=Active opposition | 1=Headwinds | 2=Neutral | 3=Supportive | 4=Strong committed | 5=Explicit multi-year programme'},
+      ]},
+      {title:'Signals',signals:[
+        {l:'ENTRY',s:'≥11/15',c:'var(--green)',d:'New position — add at next quarter-end rebalance'},
+        {l:'HOLD', s:'9–10/15',c:'var(--yellow)',d:'Hysteresis — keep existing position, do not add new'},
+        {l:'EXIT', s:'≤8/15', c:'var(--orange)',d:'Exit at next quarter-end rebalance'},
+      ]},
+      {title:'Portfolio Construction · Cap-4 Rules',rules:[
+        '4 ENTRY signals → 25% each (fully invested)',
+        '3 ENTRY signals → 25% each + 25% GLD buffer',
+        '2 ENTRY signals → 33.3% each + 33.3% GLD',
+        '1 ENTRY signal → 33.3% + 33.3% GLD + 33.3% cash',
+        '0 ENTRY signals → 50% GLD + 50% cash (full defensive)',
+        'Claude picks best 4 from all ENTRY signals — cycle stage, catalyst, correlation aware',
+        'Rebalance at close of last trading day of March, June, September, December',
+        'Defensives (GLD, TLT): held as ETFs directly, no stock overlay',
+      ]},
+      {title:'Thesis Break Rule (Mid-Quarter Exits)',rules:[
+        'Exit only on confirmed, implemented policy — NOT threats, negotiations, or speculation',
+        'Must be: (1) officially announced by someone with authority, (2) specific enough to directly invalidate the thesis, (3) already in effect or with a concrete implementation date',
+        '"Reports suggest", political threats, or ongoing negotiations do not qualify',
+        'Exit at end of the calendar month the break occurs',
+        'Monthly invalidation checks (Invalidation tab) replace mechanical stops',
+      ]},
+      {title:'Quarterly Workflow',rules:[
+        'Quarter end: run Rescore tab — recomputes momentum & RS from live data, Claude scores policy',
+        'Quarter end: run Scanner tab — identifies new narratives and their top stocks',
+        'Quarter end: run Universe scan — checks for new ETF additions',
+        'Monthly: Invalidation tab — tick-box review + optional AI check per position',
+        'No intra-month exits except confirmed thesis breaks',
+      ]},
+    ].map((s,i)=>(
+      <div key={i} className="card card-p ani" style={{marginBottom:14,animationDelay:`${i*0.04}s`}}>
+        <div style={{fontSize:16,fontWeight:700,marginBottom:16,color:'var(--blue)'}}>{s.title}</div>
+        {s.body&&<div style={{fontSize:13,color:'var(--muted)',lineHeight:1.9}}>{s.body}</div>}
+        {s.dims&&s.dims.map((d,j)=>(
+          <div key={j} style={{marginBottom:12,paddingLeft:14,borderLeft:'2px solid var(--blue-bd)'}}>
+            <div style={{fontSize:13,fontWeight:700,marginBottom:4}}>{d.n}</div>
+            <div style={{fontSize:12,color:'var(--muted)',lineHeight:1.7}}>{d.d}</div>
+          </div>
+        ))}
+        {s.signals&&s.signals.map((sg,j)=>(
+          <div key={j} style={{display:'flex',gap:14,alignItems:'flex-start',marginBottom:12}}>
+            <span className="badge" style={{color:sg.c,background:'transparent',borderColor:sg.c,minWidth:52,textAlign:'center'}}>{sg.l}</span>
+            <span style={{fontFamily:'JetBrains Mono',fontSize:11,color:sg.c,marginTop:2,minWidth:58}}>{sg.s}</span>
+            <span style={{fontSize:13,color:'var(--muted)',lineHeight:1.6}}>{sg.d}</span>
+          </div>
+        ))}
+        {s.rules&&<ul style={{paddingLeft:0,listStyle:'none'}}>
+          {s.rules.map((r,j)=>(
+            <li key={j} style={{display:'flex',gap:10,marginBottom:8,fontSize:13,color:'var(--muted)',lineHeight:1.7,alignItems:'flex-start'}}>
+              <span style={{color:'var(--blue)',flexShrink:0,marginTop:3}}>→</span>{r}
+            </li>
+          ))}
+        </ul>}
+      </div>
+    ))}
+
+    {/* Backtest */}
+    <div className="card card-p ani" style={{marginBottom:14}}>
+      <div style={{fontSize:15,fontWeight:700,marginBottom:6,color:'var(--blue)'}}>Backtest Results (2006–2025)</div>
+      <div style={{fontSize:11,color:'var(--faint)',marginBottom:18,fontFamily:'JetBrains Mono',lineHeight:1.7,padding:'8px 12px',background:'rgba(255,255,255,0.03)',borderRadius:6,border:'1px solid var(--border)'}}>
+        ⚠ Cap-4 + Gold/Cash rules · Price return only — dividends excluded. Est. total return incl. dividends: ~15.9% CAGR · Backtested 2006–2025 · CAGR vs SPY: +5.61pp
+      </div>
+      <div className="g2" style={{gap:12,marginBottom:24}}>
+        {[
+          {l:'Strategy CAGR',v:'14.48%',c:'var(--green)'},{l:'SPY CAGR',v:'8.87%',c:'var(--muted)'},
+          {l:'Final value (£100k→)',v:'£1,495,113',c:'var(--green)'},{l:'Beat SPY',v:'11/20 years',c:'var(--text)'},
+          {l:'Best year',v:'+33.3% (2023)',c:'var(--green)'},{l:'Worst year',v:'-19.0% (2022)',c:'var(--orange)'},
+        ].map((st,j)=>(
+          <div key={j} style={{background:'rgba(255,255,255,0.03)',border:'1px solid var(--border)',borderRadius:8,padding:'12px 16px'}}>
+            <div className="lbl" style={{marginBottom:6}}>{st.l}</div>
+            <div style={{fontFamily:'JetBrains Mono',fontSize:17,fontWeight:800,color:st.c}}>{st.v}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+        <div className="lbl">Annual Returns (Price Only)</div>
+        <button className="btn btn-g btn-sm" onClick={()=>setShowAll(s=>!s)}>{showAll?'Show less':'Show all 20 years'}</button>
+      </div>
+      <div style={{overflowX:'auto'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',fontFamily:'JetBrains Mono',fontSize:11}}>
+          <thead>
+            <tr style={{borderBottom:'1px solid var(--border)'}}>
+              {['Year','Strategy','SPY','Alpha','Beat?'].map(h=>(
+                <th key={h} style={{padding:'7px 10px',textAlign:h==='Year'?'left':'right',color:'var(--faint)',fontWeight:600,fontSize:9,letterSpacing:1}}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {(showAll?YEARLY_RETURNS:[...YEARLY_RETURNS].slice(-8)).map(r=>{
+              const alpha=r.strat-r.spy,beat=r.strat>r.spy;
+              return<tr key={r.y} style={{borderBottom:'1px solid rgba(255,255,255,0.03)'}}>
+                <td style={{padding:'7px 10px',color:'var(--muted)'}}>{r.y}</td>
+                <td style={{padding:'7px 10px',textAlign:'right',color:r.strat>=0?'var(--green)':'var(--red)',fontWeight:700}}>{r.strat>=0?'+':''}{r.strat.toFixed(1)}%</td>
+                <td style={{padding:'7px 10px',textAlign:'right',color:r.spy>=0?'var(--muted)':'var(--orange)'}}>{r.spy>=0?'+':''}{r.spy.toFixed(1)}%</td>
+                <td style={{padding:'7px 10px',textAlign:'right',color:alpha>=0?'var(--green)':'var(--orange)'}}>{alpha>=0?'+':''}{alpha.toFixed(1)}pp</td>
+                <td style={{padding:'7px 10px',textAlign:'right'}}><span style={{color:beat?'var(--green)':'var(--faint)'}}>{beat?'✓':'—'}</span></td>
+              </tr>;
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+function Settings({claudeKey,tdKey,gistToken,onSave,onClose}){
+  const [ck,setCk]=useState(claudeKey);
+  const [tk,setTk]=useState(tdKey);
+  const [gt,setGt]=useState(gistToken||'');
+  return<div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.8)',zIndex:200,display:'flex',alignItems:'center',justifyContent:'center',padding:20}} onClick={onClose}>
+    <div className="card" style={{width:'100%',maxWidth:520,padding:32}} onClick={e=>e.stopPropagation()}>
+      <div style={{fontSize:19,fontWeight:800,marginBottom:24,letterSpacing:-0.5}}>⚙ Settings</div>
+
+      <div className="lbl" style={{marginBottom:8}}>Anthropic API Key (Claude Haiku)</div>
+      <input type="password" className="inp" value={ck} onChange={e=>setCk(e.target.value)} placeholder="sk-ant-…" autoComplete="off"/>
+      <div style={{fontSize:12,color:'var(--faint)',marginTop:7,marginBottom:20,lineHeight:1.7,fontFamily:'JetBrains Mono'}}>
+        Used for policy scoring only — no web search. ~$0.01–0.05 per operation.
+      </div>
+
+      <div className="lbl" style={{marginBottom:8}}>TwelveData API Key <span style={{color:'var(--faint)',fontWeight:400,letterSpacing:0}}>(optional)</span></div>
+      <input type="password" className="inp" value={tk} onChange={e=>setTk(e.target.value)} placeholder="your_twelvedata_key (optional)" autoComplete="off"/>
+      <div style={{fontSize:12,color:'var(--faint)',marginTop:7,marginBottom:4,lineHeight:1.7,fontFamily:'JetBrains Mono'}}>
+        Only needed for ETF holdings lookup (top 3 stocks per theme). All price data uses Yahoo Finance (free, unlimited). Free tier at twelvedata.com is sufficient.
+      </div>
+
+      <div className="lbl" style={{marginBottom:8,marginTop:20}}>GitHub Gist Token <span style={{color:'var(--faint)',fontWeight:400,letterSpacing:0}}>(for cross-device sync)</span></div>
+      <input type="password" className="inp" value={gt} onChange={e=>setGt(e.target.value)} placeholder="ghp_…" autoComplete="off"/>
+      <div style={{fontSize:12,color:'var(--faint)',marginTop:7,marginBottom:4,lineHeight:1.7,fontFamily:'JetBrains Mono'}}>
+        Syncs portfolio data across all devices via GitHub Gist. Gist ID is pre-configured. Token needs gist scope only.
+      </div>
+
+      <div className="info-box" style={{marginTop:16,marginBottom:24,fontSize:12,lineHeight:1.8}}>
+        <strong style={{color:'var(--text)'}}>Cost summary:</strong><br/>
+        Yahoo Finance prices: <strong style={{color:'var(--green)'}}>free &amp; unlimited</strong><br/>
+        Claude Haiku — Scanner ×4: &lt;$0.12 · Rescore ×4: &lt;$0.20 · Invalidation ×12: &lt;$1.80<br/>
+        <strong style={{color:'var(--green)'}}>Total estimate: &lt;$2.50/year</strong>
+      </div>
+
+      <div style={{display:'flex',gap:10}}>
+        <button className="btn btn-p" onClick={()=>{onSave(ck,tk,gt);onClose();}}>Save Keys</button>
+        <button className="btn btn-g" onClick={onClose}>Cancel</button>
+      </div>
+    </div>
+  </div>;
+}
+
+// ─── App ──────────────────────────────────────────────────────────────────────
+function App(){
+  const [tab,setTab]=useState('portfolio');
+  const [portfolio,setPortfolio]=useState([]);
+  const [logs,setLogs]=useState([]);
+  const [claudeKey,setClaudeKey]=useState('');
+  const [tdKey,setTdKey]=useState('');
+  const [gistToken,setGistToken]=useState('');
+  const [universe,setUniverse]=useState(DEFAULT_UNIVERSE);
+  const [showSettings,setShowSettings]=useState(false);
+  const [priceData,setPriceData]=useState({});
+  const [priceLoading,setPriceLoading]=useState(false);
+  const [syncStatus,setSyncStatus]=useState('idle'); // idle | syncing | saved | error
+  const syncTimer=React.useRef(null);
+
+  // Load from Gist on startup (falls back to localStorage)
+  useEffect(()=>{
+    async function init(){
+      try{
+        const local=JSON.parse(localStorage.getItem(SK)||'{}');
+        const token=local.gistToken||'';
+        if(local.claudeKey)setClaudeKey(local.claudeKey);
+        if(local.tdKey)setTdKey(local.tdKey);
+        if(token)setGistToken(token);
+        if(token){
+          setSyncStatus('syncing');
+          const remote=await gistLoad(token);
+          if(remote){
+            if(remote.portfolio)setPortfolio(remote.portfolio);
+            if(remote.logs)setLogs(remote.logs);
+            if(remote.universe)setUniverse(remote.universe);
+            setSyncStatus('saved');
+          }else{
+            // Gist empty or unreachable — fall back to local
+            if(local.portfolio)setPortfolio(local.portfolio);
+            if(local.logs)setLogs(local.logs);
+            if(local.universe)setUniverse(local.universe);
+            setSyncStatus('idle');
+          }
+        }else{
+          if(local.portfolio)setPortfolio(local.portfolio);
+          if(local.logs)setLogs(local.logs);
+          if(local.universe)setUniverse(local.universe);
+        }
+      }catch{setSyncStatus('error');}
+    }
+    init();
+  },[]);
+
+  // Save to localStorage always + debounced Gist save
+  useEffect(()=>{
+    try{localStorage.setItem(SK,JSON.stringify({portfolio,logs,claudeKey,tdKey,gistToken,universe}));}catch{}
+    if(!gistToken)return;
+    if(syncTimer.current)clearTimeout(syncTimer.current);
+    setSyncStatus('syncing');
+    syncTimer.current=setTimeout(async()=>{
+      const ok=await gistSave(gistToken,{portfolio,logs,universe});
+      setSyncStatus(ok?'saved':'error');
+    },1500);
+  },[portfolio,logs,claudeKey,tdKey,gistToken,universe]);
+
+  // Load live prices for held positions + their stocks
+  useEffect(()=>{
+    const held=portfolio.filter(p=>p.signal!=='EXIT');
+    const etfs=held.map(p=>p.etf);
+    const stocks=held.flatMap(p=>p.stocks?.map(s=>s.t)||[]);
+    const tickers=[...new Set([...etfs,...stocks])];
+    if(!tickers.length)return;
+    setPriceLoading(true);
+    Promise.all(tickers.map(async t=>[t,await fetchQuoteOnly(t)]))
+      .then(res=>{const d={};res.forEach(([t,v])=>{if(v)d[t]=v;});setPriceData(d);})
+      .finally(()=>setPriceLoading(false));
+  },[portfolio.length]);
+
+  function addToPortfolio(n){
+    const mom=n.scores_3d?.momentum??2,rs=n.scores_3d?.rs??2,pol=n.scores_3d?.policy??2;
+    const total=mom+rs+pol;
+    const held=portfolio.filter(p=>p.signal!=='EXIT');
+    const w=Math.round(100/Math.max(1,held.length+1));
+    const isDef=DEFENSIVES.includes(n.etf);
+    const isMetal=n.play_type==='metal'||COMMODITY_ETFS.includes(n.etf);
+    const pos={
+      id:n.id||('pos_'+Date.now()),name:n.name,etf:n.etf,
+      description:n.description,
+      scores:{momentum:mom,rs,policy:pol},total,
+      signal:total>=11?'ENTRY':total>=9?'HOLD':'EXIT',
+      play_type:n.play_type||'equity',
+      commodity_etf:n.commodity_etf||null,
+      stocks:(isDef||isMetal)?[]:(n.stocks||[]),
+      invalidationConditions:n.invalidation_trigger?[n.invalidation_trigger]:[],
+      entryDate:new Date().toISOString().slice(0,10),
+      weight:w,defensive:isDef,
+    };
+    setPortfolio(p=>[...p,pos]);
+    setLogs(l=>[{id:'l'+Date.now(),date:new Date().toISOString().slice(0,10),type:'ENTRY',theme:n.name,
+      action:'Added from scanner',detail:`Score ${total}/15 · ${n.etf}${isDef?'':`→ ${(pos.stocks||[]).map(s=>s.t).join(', ')||'stocks pending'}`}`},...l]);
+    setTab('portfolio');
+  }
+
+  function removeFromPortfolio(id){
+    const pos=portfolio.find(p=>p.id===id);
+    if(!pos||!confirm(`Remove ${pos.name}?`))return;
+    setPortfolio(p=>p.filter(x=>x.id!==id));
+    setLogs(l=>[{id:'l'+Date.now(),date:new Date().toISOString().slice(0,10),type:'EXIT',theme:pos.name,action:'Position removed',detail:`${pos.etf} removed`},...l]);
+  }
+
+  function applyScores(positions){
+    setPortfolio(port=>port.map(p=>{
+      const u=positions.find(x=>x.id===p.id||x.etf===p.etf);
+      if(!u)return p;
+      return{...p,scores:{momentum:u.momentum??p.scores.momentum,rs:u.rs??p.scores.rs,policy:u.policy_score??p.scores.policy},total:u.total??p.total,signal:u.signal??p.signal};
+    }));
+    setLogs(l=>[{id:'l'+Date.now(),date:new Date().toISOString().slice(0,10),type:'ANNUAL_REVIEW',theme:'All',action:`${CQ} Rescore applied`,detail:`${positions.length} positions rescored`},...l]);
+    alert('Scores applied!');
+  }
+
+  const TABS=[
+    {id:'portfolio',   label:'Portfolio',    badge:portfolio.filter(p=>p.signal!=='EXIT').length||null},
+    {id:'scanner',     label:'Scanner',      badge:null},
+    {id:'invalidation',label:'Invalidation', badge:null},
+    {id:'rescore',     label:'Rescore',      badge:null},
+    {id:'universe',    label:'Universe',     badge:universe.length},
+    {id:'strategy',    label:'Strategy',     badge:null},
+  ];
+
+  return<>
+    <div className="app-header">
+      <div className="header-inner">
+        <div className="logo-block">
+          <div className="logo-eyebrow">Macro Intelligence System</div>
+          <div className="logo-title">MACRO <span>SYSTEM</span></div>
+        </div>
+        <div style={{display:'flex',gap:10,alignItems:'center'}}>
+          {!claudeKey&&<span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--orange)',letterSpacing:0.5}}>⚠ No API key</span>}
+          {priceLoading&&<span style={{fontFamily:'JetBrains Mono',fontSize:10,color:'var(--faint)'}}>Loading prices…</span>}
+          <div style={{display:'flex',alignItems:'center',gap:10}}>
+              {gistToken&&<span style={{fontFamily:'JetBrains Mono',fontSize:9,padding:'3px 8px',borderRadius:4,border:'1px solid',
+                color:syncStatus==='saved'?'var(--green)':syncStatus==='syncing'?'var(--blue)':syncStatus==='error'?'var(--red)':'var(--faint)',
+                background:syncStatus==='saved'?'var(--green-bg)':syncStatus==='syncing'?'var(--blue-bg)':syncStatus==='error'?'var(--red-bg)':'transparent',
+                borderColor:syncStatus==='saved'?'var(--green-bd)':syncStatus==='syncing'?'var(--blue-bd)':syncStatus==='error'?'var(--red-bd)':'rgba(255,255,255,0.07)',
+                animation:syncStatus==='syncing'?'pulse 1.4s infinite':undefined}}>
+                {syncStatus==='saved'?'✓ Synced':syncStatus==='syncing'?'↑ Saving…':syncStatus==='error'?'✗ Sync error':'○ Local only'}
+              </span>}
+              <button className="btn btn-g btn-sm" onClick={()=>setShowSettings(true)}>⚙ Settings</button>
+            </div>
+        </div>
+      </div>
+      <div className="tab-row">
+        {TABS.map(t=>(
+          <button key={t.id} className={`tab-pill ${tab===t.id?'active':''}`} onClick={()=>setTab(t.id)}>
+            {t.label}{t.badge!=null&&t.badge>0&&<span className="tab-badge">{t.badge}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {tab==='portfolio'    &&<PortfolioTab portfolio={portfolio} priceData={priceData} priceLoading={priceLoading} onRemove={removeFromPortfolio} logs={logs}/>}
+    {tab==='scanner'      &&<ScannerTab claudeKey={claudeKey} tdKey={tdKey} portfolio={portfolio} onAdd={addToPortfolio} onRemove={removeFromPortfolio} universe={universe}/>}
+    {tab==='invalidation' &&<InvalidationTab portfolio={portfolio} claudeKey={claudeKey}/>}
+    {tab==='rescore'      &&<RescoreTab portfolio={portfolio} claudeKey={claudeKey} tdKey={tdKey} onApply={applyScores}/>}
+    {tab==='universe'     &&<UniverseTab claudeKey={claudeKey} tdKey={tdKey} universe={universe} onUpdateUniverse={setUniverse}/>}
+    {tab==='strategy'     &&<StrategyTab/>}
+
+    {showSettings&&<Settings claudeKey={claudeKey} tdKey={tdKey} gistToken={gistToken} onSave={(ck,tk,gt)=>{setClaudeKey(ck);setTdKey(tk);setGistToken(gt);}} onClose={()=>setShowSettings(false)}/>}
+  </>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
